@@ -1,13 +1,17 @@
-// Indian Citizen Legal Rights Assistant — Systematic Client Logic
+// Indian Citizen Legal Rights Assistant — Systematic Client Logic with Full Voice Suite
 
 document.addEventListener("DOMContentLoaded", () => {
     initNavigation();
     initComposerAutoExpand();
     initSpeechSynthesis();
+    initSpeechRecognition();
 });
 
 let isSpeaking = false;
 let currentUtterance = null;
+let isListening = false;
+let recognition = null;
+let autoSpeakEnabled = false;
 
 function initNavigation() {
     const tabs = document.querySelectorAll(".nav-tab");
@@ -33,11 +37,179 @@ function initComposerAutoExpand() {
     });
 }
 
+/* ===================================================
+   VOICE-TO-TEXT (SPEECH RECOGNITION)
+   =================================================== */
+function initSpeechRecognition() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        console.warn("Speech Recognition API is not supported in this browser.");
+        const micBtn = document.getElementById("mic-button");
+        if (micBtn) micBtn.title = "Speech recognition not supported in this browser (use Chrome/Edge)";
+        return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = "en-IN"; // Default to Indian English
+
+    recognition.onstart = () => {
+        isListening = true;
+        const micBtn = document.getElementById("mic-button");
+        const statusText = document.getElementById("composer-status-text");
+        if (micBtn) micBtn.classList.add("listening");
+        if (statusText) statusText.innerHTML = "🎙️ <strong style='color:#ea580c;'>Listening... Speak your legal situation now</strong>";
+    };
+
+    recognition.onresult = (event) => {
+        let interimTranscript = "";
+        let finalTranscript = "";
+
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+            if (event.results[i].isFinal) {
+                finalTranscript += event.results[i][0].transcript;
+            } else {
+                interimTranscript += event.results[i][0].transcript;
+            }
+        }
+
+        const input = document.getElementById("buddy-input");
+        if (input) {
+            input.value = finalTranscript || interimTranscript;
+            input.style.height = "auto";
+            input.style.height = (input.scrollHeight) + "px";
+        }
+    };
+
+    recognition.onerror = (event) => {
+        console.error("Speech recognition error:", event.error);
+        stopListeningState();
+    };
+
+    recognition.onend = () => {
+        stopListeningState();
+        const input = document.getElementById("buddy-input");
+        if (input && input.value.trim().length > 0) {
+            // Optional: short delay before auto-submitting or user can click send
+        }
+    };
+}
+
+function stopListeningState() {
+    isListening = false;
+    const micBtn = document.getElementById("mic-button");
+    const statusText = document.getElementById("composer-status-text");
+    if (micBtn) micBtn.classList.remove("listening");
+    if (statusText) statusText.innerHTML = "🛡️ Privacy Guard: Automatically protects your Aadhaar, PAN, phone & vehicle numbers.";
+}
+
+function toggleVoiceInput(event) {
+    if (event) event.preventDefault();
+    if (!recognition) {
+        alert("Speech-to-text recognition is supported in Google Chrome, Microsoft Edge, and modern Android browsers.");
+        return;
+    }
+
+    if (isListening) {
+        recognition.stop();
+        stopListeningState();
+    } else {
+        // Stop any bot speech before user speaks
+        if (isSpeaking && window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+            isSpeaking = false;
+        }
+        try {
+            recognition.start();
+        } catch (e) {
+            console.warn("Recognition already started or error:", e);
+        }
+    }
+}
+
+/* ===================================================
+   TEXT-TO-SPEECH (BOT VOICE SYNTHESIS)
+   =================================================== */
 function initSpeechSynthesis() {
     if ('speechSynthesis' in window) {
         window.speechSynthesis.onvoiceschanged = () => {
             window.speechSynthesis.getVoices();
         };
+    }
+}
+
+function toggleAutoSpeech() {
+    autoSpeakEnabled = !autoSpeakEnabled;
+    const btn = document.getElementById("auto-speak-toggle");
+    const label = document.getElementById("voice-btn-label");
+    
+    if (autoSpeakEnabled) {
+        btn.classList.add("active");
+        label.innerText = "Voice: ON";
+    } else {
+        btn.classList.remove("active");
+        label.innerText = "Voice: OFF";
+        if (isSpeaking && window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+            isSpeaking = false;
+        }
+    }
+}
+
+function toggleTextToSpeech(text, btnElement) {
+    if (!('speechSynthesis' in window)) {
+        alert("Text-to-speech is not supported in this browser.");
+        return;
+    }
+
+    if (isSpeaking) {
+        window.speechSynthesis.cancel();
+        isSpeaking = false;
+        if (btnElement) {
+            btnElement.innerHTML = "<span>🔊 Listen Aloud</span>";
+            btnElement.classList.remove("speaking");
+        }
+        return;
+    }
+
+    const cleanText = text
+        .replace(/###.*?\n/g, ". ")
+        .replace(/\*\*/g, "")
+        .replace(/>/g, "")
+        .replace(/\[(.*?)\]\(.*?\)/g, "$1")
+        .replace(/[-•]/g, "")
+        .replace(/[\u{1F600}-\u{1F64F}|\u{1F300}-\u{1F5FF}|\u{1F680}-\u{1F6FF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}]/gu, ""); // Remove emojis for clear speech
+
+    currentUtterance = new SpeechSynthesisUtterance(cleanText);
+    currentUtterance.rate = 1.0;
+    currentUtterance.pitch = 1.0;
+    
+    const voices = window.speechSynthesis.getVoices();
+    const indianVoice = voices.find(v => v.lang.includes("en-IN") || v.name.includes("India"));
+    if (indianVoice) currentUtterance.voice = indianVoice;
+
+    currentUtterance.onend = () => {
+        isSpeaking = false;
+        if (btnElement) {
+            btnElement.innerHTML = "<span>🔊 Listen Aloud</span>";
+            btnElement.classList.remove("speaking");
+        }
+    };
+
+    currentUtterance.onerror = () => {
+        isSpeaking = false;
+        if (btnElement) {
+            btnElement.innerHTML = "<span>🔊 Listen Aloud</span>";
+            btnElement.classList.remove("speaking");
+        }
+    };
+
+    window.speechSynthesis.speak(currentUtterance);
+    isSpeaking = true;
+    if (btnElement) {
+        btnElement.innerHTML = "<span>⏹️ Stop Audio</span>";
+        btnElement.classList.add("speaking");
     }
 }
 
@@ -68,53 +240,6 @@ function copyToClipboard(text, btnElement) {
     }).catch(err => {
         console.error("Copy failed", err);
     });
-}
-
-function toggleTextToSpeech(text, btnElement) {
-    if (!('speechSynthesis' in window)) {
-        alert("Text-to-speech is not supported in this browser.");
-        return;
-    }
-
-    if (isSpeaking) {
-        window.speechSynthesis.cancel();
-        isSpeaking = false;
-        btnElement.innerHTML = "<span>🔊 Listen Aloud</span>";
-        btnElement.classList.remove("speaking");
-        return;
-    }
-
-    const cleanText = text
-        .replace(/###.*?\n/g, ". ")
-        .replace(/\*\*/g, "")
-        .replace(/>/g, "")
-        .replace(/\[(.*?)\]\(.*?\)/g, "$1")
-        .replace(/[-•]/g, "");
-
-    currentUtterance = new SpeechSynthesisUtterance(cleanText);
-    currentUtterance.rate = 0.95;
-    currentUtterance.pitch = 1.0;
-    
-    const voices = window.speechSynthesis.getVoices();
-    const indianVoice = voices.find(v => v.lang.includes("en-IN") || v.name.includes("India"));
-    if (indianVoice) currentUtterance.voice = indianVoice;
-
-    currentUtterance.onend = () => {
-        isSpeaking = false;
-        btnElement.innerHTML = "<span>🔊 Listen Aloud</span>";
-        btnElement.classList.remove("speaking");
-    };
-
-    currentUtterance.onerror = () => {
-        isSpeaking = false;
-        btnElement.innerHTML = "<span>🔊 Listen Aloud</span>";
-        btnElement.classList.remove("speaking");
-    };
-
-    window.speechSynthesis.speak(currentUtterance);
-    isSpeaking = true;
-    btnElement.innerHTML = "<span>⏹️ Stop Audio</span>";
-    btnElement.classList.add("speaking");
 }
 
 function formatLegalBuddyOutput(rawText) {
@@ -373,6 +498,11 @@ async function submitBuddyQuery(e) {
         `;
         stream.appendChild(botMsg);
         stream.scrollTop = stream.scrollHeight;
+
+        // If Auto-Speech is enabled, speak answer automatically
+        if (autoSpeakEnabled) {
+            toggleTextToSpeech(data.answer, botMsg.querySelector(".btn-tts"));
+        }
 
     } catch (err) {
         const loader = document.getElementById("active-typing-loader");
