@@ -17,13 +17,13 @@ class LegalAnswerGenerator:
         self.context_builder = LegalContextBuilder()
         self.min_score_threshold = settings.MIN_RETRIEVAL_SCORE
         self.api_key = settings.LLM_API_KEY or os.getenv("LLM_API_KEY") or os.getenv("GEMINI_API_KEY", "")
-        self.model = settings.LLM_MODEL or os.getenv("LLM_MODEL") or os.getenv("GEMINI_MODEL") or "gemini-2.5-flash"
+        self.model = settings.LLM_MODEL or os.getenv("LLM_MODEL") or os.getenv("GEMINI_MODEL") or "gemini-3.5-flash"
         self.fallback_models = [
+            "gemini-3.5-flash",
+            "gemini-3.5-flash-lite",
             "gemini-2.5-flash",
-            "gemini-2.5-pro",
             "gemini-flash-latest",
-            "gemini-3.1-flash-lite",
-            "gemini-3.5-flash"
+            "gemini-3.1-flash-lite"
         ]
 
     def _call_gemini_api(self, prompt: str) -> Optional[str]:
