@@ -1,0 +1,46 @@
+THE CONSUMER PROTECTION ACT, 2019 & E-COMMERCE CITIZEN RIGHTS
+ACT NO. 35 OF 2019
+[Ministry of Consumer Affairs, Food and Public Distribution]
+
+An Act to provide for protection of the interests of consumers, establish authorities for timely and effective administration and settlement of consumers' disputes, and protect against unfair trade practices and dark patterns.
+
+CHAPTER I - CONSUMER RIGHTS & UNFAIR TRADE PRACTICES
+2(7). Definition of Consumer.—Any person who buys any goods or hires/avails of any services for a consideration, whether offline or through electronic means (e-commerce, telemarketing, direct selling).
+
+2(9). Six Inalienable Consumer Rights:
+(i) Right to be protected against marketing of hazardous goods and services.
+(ii) Right to be informed regarding quality, quantity, potency, purity, standard and price of goods/services.
+(iii) Right to be assured access to a variety of goods and services at competitive prices.
+(iv) Right to be heard in appropriate consumer forums.
+(v) Right to seek redressal against unfair trade practices or restrictive trade practices or unscrupulous exploitation.
+(vi) Right to consumer awareness.
+
+2(47). Unfair Trade Practices & Dark Patterns Prohibition:
+(a) False representations regarding standard, quality, grade, or benefits of goods/services.
+(b) Refusal to issue a bill, cash memo, or receipt.
+(c) Refusal to refund money for defective goods or deficient services after return within specified time.
+(d) Dark Patterns (CCPA Guidelines 2023): Deceptive UI tricks like forced bundling, drip pricing (hidden charges added at checkout), bait-and-switch, false urgency countdown timers, and disguised advertisements are strictly illegal.
+
+CHAPTER II - E-COMMERCE CONSUMER RIGHTS & REFUNDS
+1. E-Commerce Rules (Consumer Protection E-Commerce Rules, 2020):
+(a) Mandatory Grievance Officer: Every e-commerce platform (Amazon, Flipkart, Swiggy, Zomato, etc.) must appoint a Grievance Officer and acknowledge consumer complaints within 48 hours and resolve within 1 month.
+(b) Prohibition of Cancellation Charges: No e-commerce entity shall impose cancellation charges on consumers unless similar charges are borne by the platform if they cancel the purchase order unilaterally.
+(c) Mandatory Refund Timelines: If goods are returned due to defect, wrong item, or deficiency of service, refunds must be credited to the consumer's original payment method within prescribed bank clearing timelines (maximum 3 to 7 working days).
+
+CHAPTER III - REDRESSAL MECHANISM & E-DAAKHIL FILING
+35. Manner in which complaint shall be made (District, State & National Commissions).—
+(1) Pecuniary Jurisdiction:
+- District Consumer Disputes Redressal Commission: Claims up to 50 lakh rupees.
+- State Consumer Disputes Redressal Commission: Claims from 50 lakh to 2 crore rupees.
+- National Consumer Disputes Redressal Commission (NCDRC): Claims exceeding 2 crore rupees.
+(2) E-DAAKHIL Online Portal (https://edaakhil.nic.in): Consumers can file complaints online from the comfort of their home without physically visiting court or hiring a lawyer. Hearings can also take place via video conferencing.
+(3) Limitation Period: Complaint must be filed within 2 years from the date on which cause of action arose (Section 69).
+
+CHAPTER IV - PRODUCT LIABILITY & NATIONAL CONSUMER HELPLINE
+84. Liability of Product Manufacturer, Service Provider & Seller.—A manufacturer or seller is strictly liable in a product liability action for compensation for any harm caused to a consumer due to a manufacturing defect, defective design, deviation from manufacturing specifications, or absence of adequate instructions/warnings.
+
+NATIONAL CONSUMER HELPLINE (NCH):
+- Toll-Free Number: 1915 (Available in Hindi, English and regional languages)
+- SMS / WhatsApp: Send 'CONSUMER' or complaint details
+- NCH Mobile App: "NCH App" on Google Play Store
+- Success Rate: Over 85% of e-commerce, banking, airline, and telecom consumer disputes are resolved through NCH mediation before formal court filing.

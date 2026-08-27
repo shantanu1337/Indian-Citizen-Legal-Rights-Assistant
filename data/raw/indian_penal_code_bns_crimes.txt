@@ -1,0 +1,51 @@
+THE BHARATIYA NYAYA SANHITA (BNS, 2023) & THE INDIAN PENAL CODE (IPC, 1860)
+ACT NO. 45 OF 2023 & ACT NO. 45 OF 1860
+[Ministry of Home Affairs & Ministry of Law and Justice]
+
+An Act consolidating criminal offences, citizen protection rights against assault, intimidation, police non-registration, cheating, and crimes against women.
+
+CHAPTER I - GENERAL PRINCIPLES & RIGHT OF PRIVATE DEFENCE
+1. Right of Private Defence of Body and Property.—Every citizen has the legal right to defend their own body and the body of any other person against any offence affecting the human body (such as assault, battery, wrongful confinement, rape, murder), and to protect property against theft, robbery, mischief, or criminal trespass.
+Private defence does not extend to inflicting more harm than is necessary for the purpose of defence, and is not available against an act done by a public servant acting in good faith under color of office unless it causes reasonable apprehension of death or grievous hurt.
+
+CHAPTER II - CRIMES OF ASSAULT, HURT AND MEDICAL AID (MLC)
+115. Voluntarily causing hurt & Assault (Section 319, 323, 351 IPC / Section 115 BNS).—Whoever causes bodily pain, disease, or infirmity to any person commits hurt, punishable with imprisonment up to 1 year or fine up to 10,000 rupees, or both.
+Assault: Whoever makes any gesture or preparation causing reasonable apprehension of criminal force commits assault.
+Citizen Rights in Assault:
+(1) Immediate Medical Aid: An injured citizen has the unconditional right to walk into any government or private hospital for emergency treatment and a Medico-Legal Case (MLC) report.
+(2) Police cannot delay medical care pending FIR registration. The Supreme Court (Parmanand Katara case) held that preservation of human life is paramount and doctors must treat victims immediately without waiting for police clearance.
+
+116. Voluntarily causing grievous hurt (Section 320, 325 IPC / Section 116 BNS).—Grievous hurt includes emasculation, permanent privation of sight or hearing, fracture or dislocation of a bone or tooth, or any hurt endangering life or causing severe bodily pain for 20 days. Punishable with imprisonment up to 7 years and fine.
+
+CHAPTER III - OFFENCES AGAINST PUBLIC JUSTICE & POLICE MISCONDUCT
+199. Public servant disobeying law with intent to cause injury & Refusal to register FIR (Section 166A IPC / Section 199 BNS).—Whoever, being a public servant (including a police officer):
+(a) Knowingly disobeys any direction of law which prohibits him from requiring the attendance of any person at any place, or
+(b) Knowingly disobeys any direction of law regarding the investigation of an offence, or
+(c) Fails or refuses to record any information given to him under sub-section (1) of section 154 of CrPC / 173 of BNSS in relation to cognizable offences,
+shall be punished with rigorous imprisonment for a term which shall not be less than 6 months but which may extend to 2 years, and shall also be liable to fine.
+Citizen Remedy: If a police station house officer (SHO) refuses to register an FIR, the citizen can:
+(1) Send the complaint in writing by registered post to the Superintendent of Police (SP) or Commissioner of Police under Sec 154(3) CrPC / Sec 173(4) BNSS.
+(2) File a private complaint before the Judicial Magistrate under Sec 156(3) CrPC / Sec 175(3) BNSS directing police to register FIR and investigate.
+(3) File a criminal complaint against the defaulting police officer under Section 166A IPC / 199 BNS.
+
+CHAPTER IV - FRAUD, CHEATING AND FINANCIAL SCAMS
+318. Cheating and dishonestly inducing delivery of property (Section 415, 420 IPC / Section 318 BNS).—Whoever cheats and dishonestly induces the person deceived to deliver any property, make, alter or destroy the whole or any part of a valuable security, shall be punished with imprisonment up to 7 years and shall also be liable to fine.
+Applicability: Investment fraud, Ponzi schemes, fake loan apps, builder delays/fraud, unauthorized bank withdrawals, and job scam rackets.
+
+CHAPTER V - EXTORTION, CRIMINAL INTIMIDATION & BLACKMAIL
+308. Extortion (Section 383, 384 IPC / Section 308 BNS).—Whoever intentionally puts any person in fear of any injury to that person or to any other, and thereby dishonestly induces the person so put in fear to deliver any property or valuable security, commits extortion, punishable with imprisonment up to 3 years, or fine, or both.
+
+351. Criminal Intimidation and Blackmail (Section 503, 506 IPC / Section 351 BNS).—Whoever threatens another with any injury to his person, reputation, or property, or to the person or reputation of anyone in whom that person is interested, with intent to cause alarm or to cause that person to do any act which he is not legally bound to do, commits criminal intimidation.
+Punishment: Imprisonment up to 2 years, or fine, or both; if the threat is to cause death, grievous hurt, or destruction of property by fire, imprisonment up to 7 years.
+Recovery Agents Harassment: Loan recovery agents cannot threaten, abuse, call at odd hours (after 7 PM or before 8 AM), or contact friends/family. RBI guidelines and Section 506 IPC strictly prohibit coercive recovery tactics.
+
+CHAPTER VI - CRIMES AGAINST WOMEN & SAFEGUARDS
+74. Assault or criminal force to woman with intent to outrage her modesty (Section 354 IPC / Section 74 BNS).—Punishable with imprisonment of not less than 1 year which may extend to 5 years, and fine.
+
+77. Voyeurism (Section 354C IPC / Section 77 BNS).—Watching or capturing the image of a woman engaging in a private act without her consent, or disseminating such image. First offence punishable with imprisonment from 1 to 3 years and fine; subsequent offence up to 7 years.
+
+78. Stalking (Section 354D IPC / Section 78 BNS).—Following a woman, contacting or attempting to contact her repeatedly despite clear disinterest, or monitoring her internet, email, or electronic communication. Punishable with imprisonment up to 3 years (first offence) and up to 5 years (subsequent offence).
+
+85. Cruelty by husband or relatives of husband (Section 498A IPC / Section 85 BNS).—Subjecting a woman to cruelty (mental or physical harassment or dowry coercion) is punishable with imprisonment up to 3 years and fine. Non-bailable and cognizable.
+
+356. Defamation (Section 499, 500 IPC / Section 356 BNS).—Whoever by words, signs, or visible representations makes or publishes any imputation concerning any person intending to harm reputation is punishable with simple imprisonment up to 2 years, or fine, or community service.

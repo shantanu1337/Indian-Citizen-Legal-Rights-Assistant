@@ -1,0 +1,37 @@
+CODE OF CRIMINAL PROCEDURE, 1973 (CRPC) & BHARATIYA NAGARIK SURAKSHA SANHITA, 2023 (BNSS)
+ACT NO. 2 OF 1974 & ACT NO. 46 OF 2023
+[Ministry of Home Affairs & Ministry of Law and Justice]
+
+An Act consolidating citizen protection rights during arrest, interrogation, police detention, and FIR registration.
+
+CHAPTER I - CITIZEN ARREST SAFEGUARDS & D.K. BASU GUIDELINES
+41. When police may arrest without warrant & Section 41A Notice (Section 41, 41A CrPC / Section 35 BNSS).—(1) Police can arrest without warrant only for cognizable offences punishable with imprisonment of more than 7 years, or where arrest is strictly necessary to prevent further offence, tampering with evidence, or fleeing from justice.
+(2) Section 41A Notice of Appearance (Arnesh Kumar v. State of Bihar Supreme Court Mandate): For any offence punishable with imprisonment up to 7 years (with or without fine), police CANNOT arbitrarily arrest the accused. Police MUST first serve a formal written "Notice of Appearance" under Section 41A directing the person to appear before the investigating officer. As long as the citizen complies with the notice, they SHALL NOT be arrested unless special reasons are recorded in writing by the police officer.
+
+D.K. BASU V. STATE OF WEST BENGAL (SUPREME COURT 11 MANDATORY ARREST SAFEGUARDS):
+1. Clear Identification: Police personnel carrying out the arrest and handling interrogation must bear accurate, visible, and clear identification and name tags with their designations.
+2. Arrest Memo: The police officer carrying out the arrest must prepare a formal "Arrest Memo" on the spot. The memo must state the exact date, time, and location of arrest, and MUST be signed/attested by at least one witness (a family member or respectable citizen of the locality) and countersigned by the arrested person.
+3. Right to Inform Relative: The arrested person has the unconditional legal right to have one friend, relative, or person known to him informed of his arrest and place of detention within 8 to 12 hours of arrest (Section 50A CrPC / Section 48 BNSS).
+4. Entry in Station Diary: The time, place of arrest, and name of the friend/relative informed must be entered in the police station General Diary (GD).
+5. Medical Examination: The arrested person must be medically examined by a registered medical practitioner at the time of arrest and every 48 hours during detention (Section 54 CrPC / Section 53 BNSS). Major and minor injuries must be recorded in an "Inspection Memo" signed by both the officer and the arrestee.
+6. Right to Lawyer: The arrested person has the legal right to meet and consult an advocate of his choice during interrogation, though not throughout the interrogation (Section 41D CrPC / Section 38 BNSS).
+7. Central Police Control Room: Information regarding the arrest must be communicated to the District Police Control Room within 12 hours.
+
+46. Arrest how made & Women Arrest Safeguards (Section 46 CrPC / Section 43 BNSS).—(1) An arrest is made by actual touching or confining the body.
+(2) Special Protections for Women:
+(a) Female Police Officer: Unless circumstances indicate otherwise, no male police officer shall touch the person of a woman for making an arrest.
+(b) Sunset to Sunrise Prohibition: No woman shall be arrested after sunset (6:00 PM) and before sunrise (6:00 AM).
+(c) Exception: If arrest during night is exceptional and inevitable, the female police officer MUST obtain prior written permission from the Judicial Magistrate First Class having local jurisdiction.
+(d) Search of Woman: Search of an arrested woman shall be made ONLY by another woman with strict regard to decency (Section 51(2) CrPC / Section 49(2) BNSS).
+
+50. Person arrested to be informed of grounds of arrest and right to bail (Section 50 CrPC / Section 47 BNSS).—Every police officer arresting any person without warrant shall immediately communicate to him full particulars of the offence and the exact grounds for such arrest.
+If the offence is bailable, the officer MUST immediately inform the person of his right to be released on bail and arrange for sureties.
+
+57. Person arrested not to be detained more than twenty-four hours (Section 57 CrPC / Section 58 BNSS).—No police officer shall detain in custody a person arrested without a warrant for a longer period than under all circumstances of the case is reasonable, and such period SHALL NOT exceed twenty-four hours (24 hours) exclusive of the time necessary for the journey from the place of arrest to the Magistrate's Court.
+Any detention beyond 24 hours without a formal remand order from a Judicial Magistrate constitutes illegal confinement (Section 342 IPC / Section 127 BNS) and is punishable by law.
+
+CHAPTER II - FIR REGISTRATION, ZERO FIR & CITIZEN REMEDIES
+154. Information in cognizable cases & Right to Free Copy of FIR (Section 154 CrPC / Section 173 BNSS).—(1) Every information relating to the commission of a cognizable offence (such as theft, robbery, assault, cheating, rape, murder) MUST be mandatorily reduced to writing by the officer in charge of a police station (Lalita Kumari v. Govt of UP Supreme Court Constitution Bench ruling).
+(2) Free Copy: A copy of the FIR as recorded SHALL be given forth with, FREE OF COST, to the informant.
+(3) ZERO FIR Mandate: A citizen can lodge an FIR at ANY police station across India, regardless of where the crime took place or the jurisdictional boundary. The police station is legally mandated to register the "Zero FIR" immediately, provide a copy with Zero FIR number to the citizen, and transfer the case to the jurisdictional police station for regular investigation.
+(4) e-FIR: Citizens can file online electronic complaints / e-FIRs on state police portals for non-heinous crimes like vehicle theft, lost property, mobile phone loss, and cyber fraud.

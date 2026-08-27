@@ -1,0 +1,38 @@
+THE INFORMATION TECHNOLOGY ACT, 2000 (IT ACT) & CYBER CRIME CITIZEN DEFENSE
+ACT NO. 21 OF 2000
+[Ministry of Electronics and Information Technology]
+
+An Act to provide legal recognition for electronic transactions, prevent cyber crimes, phishing, identity theft, unauthorized data breaches, and citizen protection against digital fraud.
+
+CHAPTER I - CYBER OFFENCES, FRAUDS & DIGITAL ARREST DEFENSE
+43. Penalty and compensation for damage to computer systems.—Penalty and civil compensation up to 1 crore rupees for unauthorized access, data copying, downloading, introduction of viruses, or denial of service.
+
+66. Computer related offences.—If any person dishonestly or fraudulently commits any act referred to in section 43, he shall be punishable with imprisonment up to 3 years or fine up to 5 lakh rupees, or both.
+
+66C. Identity theft and credential theft.—Whoever, fraudulently or dishonestly make use of the electronic signature, password or any other unique identification feature (such as Aadhaar number, PAN, OTP, biometric, or digital signature) of any other person, shall be punished with imprisonment up to 3 years and fine up to 1 lakh rupees.
+
+66D. Cheating by personation by using computer resource (Cyber Scams & Phishing).—Whoever, by means of any communication device or computer resource cheats by personation, shall be punished with imprisonment up to 3 years and fine up to 1 lakh rupees.
+Applicability: Fake customer care numbers, electricity bill disconnection scams, credit card reward point scams, fake lottery/job offers, loan app blackmail, and fake customs parcel scams.
+
+66E. Violation of privacy and non-consensual photography.—Whoever, intentionally or knowingly captures, publishes or transmits the image of a private area of any person without his or her consent, under circumstances violating the privacy of that person, shall be punished with imprisonment up to 3 years or fine up to 2 lakh rupees, or both.
+
+67 & 67A. Obscene and sexually explicit content transmission & Sextortion.—Transmitting or publishing obscene or sexually explicit material in electronic form is punishable on first conviction with imprisonment up to 5 years and fine up to 10 lakh rupees.
+Citizen Sextortion Defense: If cyber criminals threaten to leak morphed photos/videos:
+(1) DO NOT pay any money (payments lead to unending extortion demands).
+(2) Take screenshots of chat history, phone numbers, UPI IDs, and profile URLs.
+(3) Report immediately on the National Cyber Crime Reporting Portal (https://cybercrime.gov.in) and National Helpline 1930.
+(4) Morphed photos can be blocked across platforms using StopNCII.org (supported by Meta and Google).
+
+DIGITAL ARREST SCAM ADVISORY & CITIZEN PROTOCOL:
+(1) "Digital Arrest" DOES NOT EXIST in Indian Law. No statute (CrPC, BNSS, IPC, BNS, or IT Act) recognizes or permits digital arrest.
+(2) No court, law enforcement agency (Police, CBI, ED, NIA, Narcotics Bureau, Customs) will EVER arrest a citizen over WhatsApp, Skype, Telegram, or video calls.
+(3) Police officers will NEVER ask a citizen to transfer money to a "safe government account" or "RBI verification account" for clearance.
+(4) Action: Disconnect the call immediately, block the number, and dial 1930 / report on cybercrime.gov.in.
+
+GOLDEN HOUR FINANCIAL CYBER CRIME PROTOCOL (DIAL 1930):
+If money is fraudulently debited from your bank account or UPI:
+(1) Immediate Reporting (Golden Hour): Dial the National Cyber Crime Helpline: 1930 within 2 hours of the unauthorized transaction.
+(2) Instant Freeze: The 1930 Citizen Financial Cyber Fraud Reporting System triggers an automated freeze API across 100+ partner banks, payment gateways, and wallet providers, blocking the funds before the scammer can withdraw them at an ATM.
+(3) Zero Liability under RBI Guidelines: Under RBI Circular DBR.No.Leg.BC.78/09.07.005/2017-18, a customer has ZERO LIABILITY for unauthorized electronic banking transactions if reported to their bank within 3 working days.
+
+79. Safe harbor and intermediary liability.—Intermediaries (social media platforms, search engines) must remove or disable access to unlawful content within 24 to 36 hours upon receiving a government order or court decree under IT (Intermediary Guidelines and Digital Media Ethics Code) Rules.
