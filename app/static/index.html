@@ -54,7 +54,7 @@
                                     <strong>Indian Citizen Legal Rights Assistant AI</strong>
                                     <span class="badge-gemini">Grounded Indian Law</span>
                                 </div>
-                                <p class="welcome-lead">Namaste! I am your <strong>Indian Citizen Legal Rights & Defense Guide</strong>. Ask me anything regarding traffic stops, police powers, arrest safeguards, FIR filing, online cyber scams, tenant disputes, consumer claims, or workplace rights. You can type or click the microphone to speak your question.</p>
+                                <p class="welcome-lead">Namaste! I am your <strong>Indian Citizen Legal Rights & Defense Guide</strong>. Ask me anything regarding traffic stops, police powers, arrest safeguards, FIR filing, online cyber scams, tenant disputes, consumer claims, or workplace rights. You can type or tap the <strong>🎙️ mic button</strong> in the chat box to speak and auto-send your question.</p>
                                 
                                 <!-- Clean Prompt Suggestions -->
                                 <div class="prompt-suggestions">
@@ -84,16 +84,18 @@
                         </div>
                     </div>
 
-                    <!-- Chat Input Area with Mic & Speech Recognition -->
+                    <!-- Chat Input Area with In-Box Microphone Button -->
                     <div class="composer-zone">
                         <div class="composer-safety">
                             <span id="composer-status-text">🛡️ Privacy Guard: Automatically protects your Aadhaar, PAN, phone & vehicle numbers.</span>
                         </div>
                         <form id="buddy-form" class="composer-form" onsubmit="submitBuddyQuery(event)">
-                            <button type="button" id="mic-button" class="btn-mic" onclick="toggleVoiceInput(event)" title="Speak your question">
-                                <span class="mic-icon" id="mic-icon">🎙️</span>
-                            </button>
-                            <textarea id="buddy-input" placeholder="Type or click mic to speak your question..." rows="1" onkeydown="handleInputKey(event)" required></textarea>
+                            <div class="composer-input-box">
+                                <textarea id="buddy-input" placeholder="Type your situation or click mic to record & auto-send..." rows="1" onkeydown="handleInputKey(event)" required></textarea>
+                                <button type="button" id="mic-button" class="btn-mic-inside" onclick="toggleVoiceInput(event)" title="Click to record voice & auto-send">
+                                    <span class="mic-icon" id="mic-icon">🎙️</span>
+                                </button>
+                            </div>
                             <button type="submit" id="send-button" class="btn-send">
                                 <span>Send</span>
                                 <span class="send-icon">➔</span>

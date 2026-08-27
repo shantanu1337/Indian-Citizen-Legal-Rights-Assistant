@@ -1,4 +1,4 @@
-// Indian Citizen Legal Rights Assistant — Systematic Client Logic with Full Voice Suite
+// Indian Citizen Legal Rights Assistant — Systematic Client Logic with Voice Recording & Auto-Enter
 
 document.addEventListener("DOMContentLoaded", () => {
     initNavigation();
@@ -12,6 +12,8 @@ let currentUtterance = null;
 let isListening = false;
 let recognition = null;
 let autoSpeakEnabled = false;
+let silenceTimer = null;
+let capturedVoiceText = "";
 
 function initNavigation() {
     const tabs = document.querySelectorAll(".nav-tab");
@@ -38,7 +40,7 @@ function initComposerAutoExpand() {
 }
 
 /* ===================================================
-   VOICE-TO-TEXT (SPEECH RECOGNITION)
+   VOICE RECORDING & AUTO-ENTER (SPEECH RECOGNITION)
    =================================================== */
 function initSpeechRecognition() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -50,16 +52,29 @@ function initSpeechRecognition() {
     }
 
     recognition = new SpeechRecognition();
-    recognition.continuous = false;
+    recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.lang = "en-IN"; // Default to Indian English
+    recognition.lang = "en-IN"; // Default Indian English
 
     recognition.onstart = () => {
         isListening = true;
+        capturedVoiceText = "";
         const micBtn = document.getElementById("mic-button");
         const statusText = document.getElementById("composer-status-text");
-        if (micBtn) micBtn.classList.add("listening");
-        if (statusText) statusText.innerHTML = "🎙️ <strong style='color:#ea580c;'>Listening... Speak your legal situation now</strong>";
+        const input = document.getElementById("buddy-input");
+
+        if (micBtn) {
+            micBtn.classList.add("recording");
+            micBtn.innerHTML = '<span class="recording-wave"></span><span class="mic-icon">🔴</span>';
+            micBtn.title = "Recording... Click to stop & auto-send immediately";
+        }
+        if (statusText) {
+            statusText.innerHTML = "🎙️ <strong style='color:#ef4444;'>RECORDING YOUR VOICE...</strong> Speak your legal query clearly (will auto-enter when you pause)";
+        }
+        if (input) {
+            input.setAttribute("data-old-placeholder", input.placeholder);
+            input.placeholder = "🎙️ Listening... Speak now (auto-sends when you pause)";
+        }
     };
 
     recognition.onresult = (event) => {
@@ -74,56 +89,109 @@ function initSpeechRecognition() {
             }
         }
 
-        const input = document.getElementById("buddy-input");
-        if (input) {
-            input.value = finalTranscript || interimTranscript;
-            input.style.height = "auto";
-            input.style.height = (input.scrollHeight) + "px";
+        const currentText = (finalTranscript || interimTranscript).trim();
+        if (currentText) {
+            capturedVoiceText = currentText;
+            const input = document.getElementById("buddy-input");
+            if (input) {
+                input.value = currentText;
+                input.style.height = "auto";
+                input.style.height = (input.scrollHeight) + "px";
+            }
+
+            // Reset silence timer: auto-submit if user pauses for 1.3 seconds
+            clearTimeout(silenceTimer);
+            silenceTimer = setTimeout(() => {
+                if (isListening && capturedVoiceText) {
+                    try {
+                        recognition.stop();
+                    } catch (e) {}
+                    stopListeningState();
+                    autoSubmitRecordedQuery();
+                }
+            }, 1300);
         }
     };
 
     recognition.onerror = (event) => {
         console.error("Speech recognition error:", event.error);
+        clearTimeout(silenceTimer);
         stopListeningState();
     };
 
     recognition.onend = () => {
+        clearTimeout(silenceTimer);
+        const wasRecording = isListening;
         stopListeningState();
-        const input = document.getElementById("buddy-input");
-        if (input && input.value.trim().length > 0) {
-            // Optional: short delay before auto-submitting or user can click send
+        
+        // Auto-enter if we captured voice content
+        if (wasRecording && capturedVoiceText.trim().length > 0) {
+            autoSubmitRecordedQuery();
         }
     };
 }
 
 function stopListeningState() {
     isListening = false;
+    clearTimeout(silenceTimer);
     const micBtn = document.getElementById("mic-button");
     const statusText = document.getElementById("composer-status-text");
-    if (micBtn) micBtn.classList.remove("listening");
-    if (statusText) statusText.innerHTML = "🛡️ Privacy Guard: Automatically protects your Aadhaar, PAN, phone & vehicle numbers.";
+    const input = document.getElementById("buddy-input");
+
+    if (micBtn) {
+        micBtn.classList.remove("recording");
+        micBtn.innerHTML = '<span class="mic-icon">🎙️</span>';
+        micBtn.title = "Click to record voice & auto-send";
+    }
+    if (statusText) {
+        statusText.innerHTML = "🛡️ Privacy Guard: Automatically protects your Aadhaar, PAN, phone & vehicle numbers.";
+    }
+    if (input) {
+        input.placeholder = "Type your situation or click mic to record & auto-send...";
+    }
 }
 
 function toggleVoiceInput(event) {
     if (event) event.preventDefault();
     if (!recognition) {
-        alert("Speech-to-text recognition is supported in Google Chrome, Microsoft Edge, and modern Android browsers.");
+        alert("Speech-to-text voice input is supported in Google Chrome, Microsoft Edge, and Android mobile browsers.");
         return;
     }
 
     if (isListening) {
-        recognition.stop();
+        // Stop recording and auto-submit immediately
+        try {
+            recognition.stop();
+        } catch (e) {}
         stopListeningState();
+        if (capturedVoiceText.trim().length > 0) {
+            autoSubmitRecordedQuery();
+        }
     } else {
-        // Stop any bot speech before user speaks
+        // Cancel any active bot speech before recording user
         if (isSpeaking && window.speechSynthesis) {
             window.speechSynthesis.cancel();
             isSpeaking = false;
         }
         try {
+            capturedVoiceText = "";
             recognition.start();
         } catch (e) {
-            console.warn("Recognition already started or error:", e);
+            console.warn("Recognition start error:", e);
+        }
+    }
+}
+
+function autoSubmitRecordedQuery() {
+    const input = document.getElementById("buddy-input");
+    if (!input) return;
+    
+    const query = (input.value || capturedVoiceText || "").trim();
+    if (query.length > 0) {
+        capturedVoiceText = "";
+        const form = document.getElementById("buddy-form");
+        if (form) {
+            form.dispatchEvent(new Event("submit"));
         }
     }
 }
@@ -179,7 +247,7 @@ function toggleTextToSpeech(text, btnElement) {
         .replace(/>/g, "")
         .replace(/\[(.*?)\]\(.*?\)/g, "$1")
         .replace(/[-•]/g, "")
-        .replace(/[\u{1F600}-\u{1F64F}|\u{1F300}-\u{1F5FF}|\u{1F680}-\u{1F6FF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}]/gu, ""); // Remove emojis for clear speech
+        .replace(/[\u{1F600}-\u{1F64F}|\u{1F300}-\u{1F5FF}|\u{1F680}-\u{1F6FF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}]/gu, "");
 
     currentUtterance = new SpeechSynthesisUtterance(cleanText);
     currentUtterance.rate = 1.0;
@@ -419,11 +487,12 @@ function escapeHtml(text) {
 }
 
 async function submitBuddyQuery(e) {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
     const input = document.getElementById("buddy-input");
-    const query = input.value.trim();
+    const query = (input.value || capturedVoiceText || "").trim();
     if (!query) return;
 
+    capturedVoiceText = "";
     const stream = document.getElementById("chat-stream");
 
     // Render User Message

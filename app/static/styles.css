@@ -704,21 +704,28 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
-    background: #f8fafc;
-    border: 1.5px solid var(--primary-border);
-    padding: 8px 12px;
-    border-radius: 14px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.composer-form:focus-within {
+.composer-input-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: #f8fafc;
+    border: 1.5px solid var(--primary-border);
+    padding: 6px 12px;
+    border-radius: 14px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    gap: 8px;
+}
+
+.composer-input-box:focus-within {
     border-color: var(--primary);
     background: #ffffff;
     box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
 }
 
-.composer-form textarea {
+.composer-input-box textarea {
     flex: 1;
     background: transparent;
     border: none;
@@ -729,41 +736,43 @@ body {
     resize: none;
     max-height: 120px;
     line-height: 1.4;
+    padding: 4px 0;
 }
 
-.btn-mic {
-    background: #f1f5f9;
+.btn-mic-inside {
+    background: #ffffff;
     border: 1.5px solid var(--primary-border);
-    color: #475569;
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
+    color: #ea580c;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 17px;
+    font-size: 16px;
     transition: all 0.2s ease;
     flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
-.btn-mic:hover {
+.btn-mic-inside:hover {
     background: #fff7ed;
-    color: var(--primary);
     border-color: var(--primary);
+    transform: scale(1.05);
 }
 
-.btn-mic.listening {
+.btn-mic-inside.recording {
     background: #ef4444 !important;
     border-color: #dc2626 !important;
     color: #ffffff !important;
-    animation: micPulse 1.4s infinite;
-    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25);
+    animation: micPulse 1.2s infinite ease-in-out;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.35);
 }
 
 @keyframes micPulse {
     0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
-    50% { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    50% { transform: scale(1.12); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
     100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
 }
 
