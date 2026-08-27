@@ -708,10 +708,10 @@ body {
     background: #f8fafc;
     border: 1.5px solid var(--primary-border);
     border-radius: 28px;
-    padding: 5px 6px 5px 18px;
+    padding: 5px 6px 5px 6px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    gap: 8px;
+    gap: 10px;
 }
 
 .composer-form:focus-within {

@@ -33,10 +33,6 @@
             </div>
 
             <div class="header-right">
-                <button type="button" id="auto-speak-toggle" class="voice-mode-btn" onclick="toggleAutoSpeech()" title="Toggle voice narration for bot answers">
-                    <span class="voice-icon">🔊</span>
-                    <span id="voice-btn-label">Voice: OFF</span>
-                </button>
             </div>
         </header>
 
@@ -54,7 +50,7 @@
                                     <strong>Indian Citizen Legal Rights Assistant AI</strong>
                                     <span class="badge-gemini">Grounded Indian Law</span>
                                 </div>
-                                <p class="welcome-lead">Namaste! I am your <strong>Indian Citizen Legal Rights & Defense Guide</strong>. Ask me anything regarding traffic stops, police powers, arrest safeguards, FIR filing, online cyber scams, tenant disputes, consumer claims, or workplace rights. You can type or tap the <strong>🎙️ mic button</strong> in the chat box to speak and auto-send your question.</p>
+                                <p class="welcome-lead">Namaste! I am your <strong>Indian Citizen Legal Rights & Defense Guide</strong>. Ask me anything regarding traffic stops, police powers, arrest safeguards, FIR filing, online cyber scams, tenant disputes, consumer claims, or workplace rights. You can type or tap the <strong>🎙️ mic button</strong> on the left of the chat box to speak and auto-send your question.</p>
                                 
                                 <!-- Clean Prompt Suggestions -->
                                 <div class="prompt-suggestions">
@@ -84,16 +80,16 @@
                         </div>
                     </div>
 
-                    <!-- Chat Input Area with In-Box Microphone Button -->
+                    <!-- Chat Input Area with In-Box Microphone Button on Left -->
                     <div class="composer-zone">
                         <div class="composer-safety">
                             <span id="composer-status-text">🛡️ Privacy Guard: Automatically protects your Aadhaar, PAN, phone & vehicle numbers.</span>
                         </div>
                         <form id="buddy-form" class="composer-form" onsubmit="submitBuddyQuery(event)">
-                            <textarea id="buddy-input" placeholder="Type your legal question or click mic..." rows="1" onkeydown="handleInputKey(event)" required></textarea>
-                            <button type="button" id="mic-button" class="btn-mic" onclick="toggleVoiceInput(event)" title="Click to record voice & auto-send">
+                            <button type="button" id="mic-button" class="btn-mic" onclick="toggleVoiceInput(event)" title="Click to speak & auto-send">
                                 <span class="mic-icon" id="mic-icon">🎙️</span>
                             </button>
+                            <textarea id="buddy-input" placeholder="Type your legal question or tap mic to speak..." rows="1" onkeydown="handleInputKey(event)" required></textarea>
                             <button type="submit" id="send-button" class="btn-send">
                                 <span>Send</span>
                                 <span class="send-icon">➔</span>

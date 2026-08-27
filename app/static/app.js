@@ -1,19 +1,17 @@
-// Indian Citizen Legal Rights Assistant — Systematic Client Logic with Voice Recording & Auto-Enter
+// Indian Citizen Legal Rights Assistant — Client Engine with Robust Voice-to-Speech (STT) & TTS
 
 document.addEventListener("DOMContentLoaded", () => {
     initNavigation();
     initComposerAutoExpand();
     initSpeechSynthesis();
-    initSpeechRecognition();
 });
 
 let isSpeaking = false;
 let currentUtterance = null;
-let isListening = false;
+let isRecording = false;
 let recognition = null;
-let autoSpeakEnabled = false;
 let silenceTimer = null;
-let capturedVoiceText = "";
+let finalTranscribedQuery = "";
 
 function initNavigation() {
     const tabs = document.querySelectorAll(".nav-tab");
@@ -35,105 +33,167 @@ function initComposerAutoExpand() {
     if (!textarea) return;
     textarea.addEventListener("input", function() {
         this.style.height = "auto";
-        this.style.height = (this.scrollHeight) + "px";
+        this.style.height = Math.min(120, this.scrollHeight) + "px";
     });
 }
 
 /* ===================================================
-   VOICE RECORDING & AUTO-ENTER (SPEECH RECOGNITION)
+   ROBUST VOICE-TO-TEXT SPEECH RECOGNITION & AUTO-ENTER
    =================================================== */
-function initSpeechRecognition() {
+async function toggleVoiceInput(event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-        console.warn("Speech Recognition API is not supported in this browser.");
-        const micBtn = document.getElementById("mic-button");
-        if (micBtn) micBtn.title = "Speech recognition not supported in this browser (use Chrome/Edge)";
+        alert("Speech-to-text recognition requires Google Chrome, Microsoft Edge, Brave, or Chrome on Android. Please use a supported browser.");
         return;
     }
 
-    recognition = new SpeechRecognition();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = "en-IN"; // Default Indian English
+    if (isRecording) {
+        // If already recording, stop and auto-submit
+        stopRecordingState();
+        if (finalTranscribedQuery.trim().length > 0) {
+            autoSubmitQuery(finalTranscribedQuery);
+        }
+        return;
+    }
 
-    recognition.onstart = () => {
-        isListening = true;
-        capturedVoiceText = "";
-        const micBtn = document.getElementById("mic-button");
+    // Cancel any active bot speaking before recording user
+    if (isSpeaking && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+        isSpeaking = false;
+    }
+
+    // Request Mic permission explicitly if mediaDevices is available
+    try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            // Release track immediately after permission check
+            stream.getTracks().forEach(track => track.stop());
+        }
+    } catch (err) {
+        console.warn("Microphone permission prompt warning:", err);
         const statusText = document.getElementById("composer-status-text");
-        const input = document.getElementById("buddy-input");
-
-        if (micBtn) {
-            micBtn.classList.add("recording");
-            micBtn.innerHTML = '<span class="recording-wave"></span><span class="mic-icon">🔴</span>';
-            micBtn.title = "Recording... Click to stop & auto-send immediately";
+        if (statusText && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError")) {
+            statusText.innerHTML = "⚠️ <strong style='color:#ef4444;'>Microphone permission denied.</strong> Please click the camera/mic icon in your address bar to allow access.";
+            return;
         }
-        if (statusText) {
-            statusText.innerHTML = "🎙️ <strong style='color:#ef4444;'>RECORDING YOUR VOICE...</strong> Speak your legal query clearly (will auto-enter when you pause)";
-        }
-        if (input) {
-            input.setAttribute("data-old-placeholder", input.placeholder);
-            input.placeholder = "🎙️ Listening... Speak now (auto-sends when you pause)";
-        }
-    };
+    }
 
-    recognition.onresult = (event) => {
-        let interimTranscript = "";
-        let finalTranscript = "";
-
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-            if (event.results[i].isFinal) {
-                finalTranscript += event.results[i][0].transcript;
-            } else {
-                interimTranscript += event.results[i][0].transcript;
-            }
-        }
-
-        const currentText = (finalTranscript || interimTranscript).trim();
-        if (currentText) {
-            capturedVoiceText = currentText;
-            const input = document.getElementById("buddy-input");
-            if (input) {
-                input.value = currentText;
-                input.style.height = "auto";
-                input.style.height = (input.scrollHeight) + "px";
-            }
-
-            // Reset silence timer: auto-submit if user pauses for 1.3 seconds
-            clearTimeout(silenceTimer);
-            silenceTimer = setTimeout(() => {
-                if (isListening && capturedVoiceText) {
-                    try {
-                        recognition.stop();
-                    } catch (e) {}
-                    stopListeningState();
-                    autoSubmitRecordedQuery();
-                }
-            }, 1300);
-        }
-    };
-
-    recognition.onerror = (event) => {
-        console.error("Speech recognition error:", event.error);
-        clearTimeout(silenceTimer);
-        stopListeningState();
-    };
-
-    recognition.onend = () => {
-        clearTimeout(silenceTimer);
-        const wasRecording = isListening;
-        stopListeningState();
-        
-        // Auto-enter if we captured voice content
-        if (wasRecording && capturedVoiceText.trim().length > 0) {
-            autoSubmitRecordedQuery();
-        }
-    };
+    startRecognitionSession(SpeechRecognition);
 }
 
-function stopListeningState() {
-    isListening = false;
+function startRecognitionSession(SpeechRecognitionClass) {
+    try {
+        if (recognition) {
+            try { recognition.abort(); } catch (e) {}
+        }
+
+        recognition = new SpeechRecognitionClass();
+        recognition.continuous = false; // Capture continuous utterance and trigger auto-enter on pause
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+        recognition.lang = "en-IN"; // Prefer Indian English
+
+        finalTranscribedQuery = "";
+
+        recognition.onstart = () => {
+            isRecording = true;
+            const micBtn = document.getElementById("mic-button");
+            const statusText = document.getElementById("composer-status-text");
+            const input = document.getElementById("buddy-input");
+
+            if (micBtn) {
+                micBtn.classList.add("recording");
+                micBtn.innerHTML = '<span class="mic-icon">🔴</span>';
+                micBtn.title = "Recording... Tap to stop & auto-send";
+            }
+            if (statusText) {
+                statusText.innerHTML = "🎙️ <strong style='color:#ef4444;'>LISTENING...</strong> Speak your legal query clearly (auto-sends when done)";
+            }
+            if (input) {
+                input.placeholder = "🎙️ Listening... Speak now (will auto-enter when you finish)";
+            }
+        };
+
+        recognition.onresult = (event) => {
+            let interimTranscript = "";
+            let finalPart = "";
+
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                if (event.results[i].isFinal) {
+                    finalPart += event.results[i][0].transcript;
+                } else {
+                    interimTranscript += event.results[i][0].transcript;
+                }
+            }
+
+            const currentSpokenText = (finalPart || interimTranscript).trim();
+            if (currentSpokenText) {
+                finalTranscribedQuery = currentSpokenText;
+                const input = document.getElementById("buddy-input");
+                if (input) {
+                    input.value = currentSpokenText;
+                    input.style.height = "auto";
+                    input.style.height = Math.min(120, input.scrollHeight) + "px";
+                }
+
+                // Reset silence timer on every spoken syllable
+                clearTimeout(silenceTimer);
+                silenceTimer = setTimeout(() => {
+                    if (isRecording && finalTranscribedQuery.trim().length > 0) {
+                        try { recognition.stop(); } catch (e) {}
+                    }
+                }, 1200);
+            }
+        };
+
+        recognition.onerror = (event) => {
+            console.error("Speech recognition error:", event.error);
+            clearTimeout(silenceTimer);
+            const statusText = document.getElementById("composer-status-text");
+            
+            if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+                if (statusText) {
+                    statusText.innerHTML = "⚠️ <strong style='color:#ef4444;'>Microphone blocked.</strong> Click the lock/settings icon in the URL bar to allow microphone access.";
+                }
+            } else if (event.error !== "no-speech") {
+                if (statusText) {
+                    statusText.innerHTML = `⚠️ Voice capture error (${event.error}). Please type your query or try again.`;
+                }
+            }
+            stopRecordingState();
+        };
+
+        recognition.onend = () => {
+            clearTimeout(silenceTimer);
+            const captured = finalTranscribedQuery.trim();
+            stopRecordingState();
+
+            // Automatic Enter / Auto-Submit if we have text
+            if (captured.length > 0) {
+                autoSubmitQuery(captured);
+            }
+        };
+
+        recognition.start();
+
+    } catch (e) {
+        console.error("Failed to start SpeechRecognition:", e);
+        stopRecordingState();
+    }
+}
+
+function stopRecordingState() {
+    isRecording = false;
     clearTimeout(silenceTimer);
+    if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+    }
+
     const micBtn = document.getElementById("mic-button");
     const statusText = document.getElementById("composer-status-text");
     const input = document.getElementById("buddy-input");
@@ -141,58 +201,26 @@ function stopListeningState() {
     if (micBtn) {
         micBtn.classList.remove("recording");
         micBtn.innerHTML = '<span class="mic-icon">🎙️</span>';
-        micBtn.title = "Click to record voice & auto-send";
+        micBtn.title = "Click to speak & auto-send";
     }
-    if (statusText) {
+    if (statusText && !statusText.innerHTML.includes("Microphone blocked")) {
         statusText.innerHTML = "🛡️ Privacy Guard: Automatically protects your Aadhaar, PAN, phone & vehicle numbers.";
     }
     if (input) {
-        input.placeholder = "Type your situation or click mic to record & auto-send...";
+        input.placeholder = "Type your legal question or tap mic to speak...";
     }
 }
 
-function toggleVoiceInput(event) {
-    if (event) event.preventDefault();
-    if (!recognition) {
-        alert("Speech-to-text voice input is supported in Google Chrome, Microsoft Edge, and Android mobile browsers.");
-        return;
-    }
-
-    if (isListening) {
-        // Stop recording and auto-submit immediately
-        try {
-            recognition.stop();
-        } catch (e) {}
-        stopListeningState();
-        if (capturedVoiceText.trim().length > 0) {
-            autoSubmitRecordedQuery();
-        }
-    } else {
-        // Cancel any active bot speech before recording user
-        if (isSpeaking && window.speechSynthesis) {
-            window.speechSynthesis.cancel();
-            isSpeaking = false;
-        }
-        try {
-            capturedVoiceText = "";
-            recognition.start();
-        } catch (e) {
-            console.warn("Recognition start error:", e);
-        }
-    }
-}
-
-function autoSubmitRecordedQuery() {
+function autoSubmitQuery(textToSend) {
     const input = document.getElementById("buddy-input");
-    if (!input) return;
-    
-    const query = (input.value || capturedVoiceText || "").trim();
-    if (query.length > 0) {
-        capturedVoiceText = "";
-        const form = document.getElementById("buddy-form");
-        if (form) {
-            form.dispatchEvent(new Event("submit"));
-        }
+    if (input) {
+        input.value = textToSend;
+        input.style.height = "auto";
+    }
+    finalTranscribedQuery = "";
+    const form = document.getElementById("buddy-form");
+    if (form) {
+        form.dispatchEvent(new Event("submit"));
     }
 }
 
@@ -204,24 +232,6 @@ function initSpeechSynthesis() {
         window.speechSynthesis.onvoiceschanged = () => {
             window.speechSynthesis.getVoices();
         };
-    }
-}
-
-function toggleAutoSpeech() {
-    autoSpeakEnabled = !autoSpeakEnabled;
-    const btn = document.getElementById("auto-speak-toggle");
-    const label = document.getElementById("voice-btn-label");
-    
-    if (autoSpeakEnabled) {
-        btn.classList.add("active");
-        label.innerText = "Voice: ON";
-    } else {
-        btn.classList.remove("active");
-        label.innerText = "Voice: OFF";
-        if (isSpeaking && window.speechSynthesis) {
-            window.speechSynthesis.cancel();
-            isSpeaking = false;
-        }
     }
 }
 
@@ -489,10 +499,10 @@ function escapeHtml(text) {
 async function submitBuddyQuery(e) {
     if (e && e.preventDefault) e.preventDefault();
     const input = document.getElementById("buddy-input");
-    const query = (input.value || capturedVoiceText || "").trim();
+    const query = (input.value || finalTranscribedQuery || "").trim();
     if (!query) return;
 
-    capturedVoiceText = "";
+    finalTranscribedQuery = "";
     const stream = document.getElementById("chat-stream");
 
     // Render User Message
@@ -567,11 +577,6 @@ async function submitBuddyQuery(e) {
         `;
         stream.appendChild(botMsg);
         stream.scrollTop = stream.scrollHeight;
-
-        // If Auto-Speech is enabled, speak answer automatically
-        if (autoSpeakEnabled) {
-            toggleTextToSpeech(data.answer, botMsg.querySelector(".btn-tts"));
-        }
 
     } catch (err) {
         const loader = document.getElementById("active-typing-loader");
