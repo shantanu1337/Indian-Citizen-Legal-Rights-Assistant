@@ -90,12 +90,10 @@
                             <span id="composer-status-text">🛡️ Privacy Guard: Automatically protects your Aadhaar, PAN, phone & vehicle numbers.</span>
                         </div>
                         <form id="buddy-form" class="composer-form" onsubmit="submitBuddyQuery(event)">
-                            <div class="composer-input-box">
-                                <textarea id="buddy-input" placeholder="Type your situation or click mic to record & auto-send..." rows="1" onkeydown="handleInputKey(event)" required></textarea>
-                                <button type="button" id="mic-button" class="btn-mic-inside" onclick="toggleVoiceInput(event)" title="Click to record voice & auto-send">
-                                    <span class="mic-icon" id="mic-icon">🎙️</span>
-                                </button>
-                            </div>
+                            <textarea id="buddy-input" placeholder="Type your legal question or click mic..." rows="1" onkeydown="handleInputKey(event)" required></textarea>
+                            <button type="button" id="mic-button" class="btn-mic" onclick="toggleVoiceInput(event)" title="Click to record voice & auto-send">
+                                <span class="mic-icon" id="mic-icon">🎙️</span>
+                            </button>
                             <button type="submit" id="send-button" class="btn-send">
                                 <span>Send</span>
                                 <span class="send-icon">➔</span>
