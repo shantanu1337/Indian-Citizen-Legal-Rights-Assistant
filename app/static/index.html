@@ -59,7 +59,7 @@
                     <div class="chat-stream" id="chat-stream">
                         <!-- Welcome message -->
                         <div class="chat-bubble bot-bubble">
-                            <div class="bot-avatar">⚖️</div>
+                                            <div class="bot-avatar">🛂</div>
                             <div class="bubble-content">
                                 <div class="bubble-meta">
                                     <strong>Indian Citizen Legal Rights Assistant AI</strong>
@@ -101,6 +101,9 @@
                             <span id="composer-status-text">🛡️ Privacy Guard: Automatically protects your Aadhaar, PAN, phone & vehicle numbers.</span>
                         </div>
                         <form id="buddy-form" class="composer-form" onsubmit="submitBuddyQuery(event)">
+                            <button type="button" id="mic-button" class="btn-mic" onclick="toggleSpeechRecognition()" title="Speak your legal question" aria-label="Speak your legal question" aria-pressed="false">
+                                <span aria-hidden="true">🎙️</span>
+                            </button>
                             <textarea id="buddy-input" placeholder="Type your legal situation or question here..." rows="1" onkeydown="handleInputKey(event)" required></textarea>
                             <button type="submit" id="send-button" class="btn-send">
                                 <span>Send</span>

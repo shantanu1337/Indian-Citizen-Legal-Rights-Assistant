@@ -3,6 +3,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     initNavigation();
     initComposerAutoExpand();
+    initSpeechRecognition();
     initSpeechSynthesis();
     initPwaInstall();
 });
@@ -10,6 +11,10 @@ document.addEventListener("DOMContentLoaded", () => {
 let isSpeaking = false;
 let currentUtterance = null;
 let deferredInstallPrompt = null;
+let speechRecognition = null;
+let isListening = false;
+let speechBaseText = "";
+let speechLanguageFallbackTried = false;
 
 function initNavigation() {
     const tabs = document.querySelectorAll(".nav-tab");
@@ -33,6 +38,117 @@ function initComposerAutoExpand() {
         this.style.height = "auto";
         this.style.height = Math.min(120, this.scrollHeight) + "px";
     });
+}
+
+/* ===================================================
+   SPEECH-TO-TEXT (CITIZEN QUESTION INPUT)
+   =================================================== */
+function initSpeechRecognition() {
+    const micButton = document.getElementById("mic-button");
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!micButton) return;
+
+    if (!SpeechRecognition) {
+        micButton.disabled = true;
+        micButton.title = "Speech recognition is not supported in this browser";
+        micButton.setAttribute("aria-label", "Speech recognition is not supported in this browser");
+        return;
+    }
+
+    speechRecognition = new SpeechRecognition();
+    speechRecognition.lang = "en-IN";
+    speechRecognition.continuous = false;
+    speechRecognition.interimResults = true;
+    speechRecognition.maxAlternatives = 1;
+
+    speechRecognition.onstart = () => {
+        isListening = true;
+        micButton.classList.add("listening");
+        micButton.setAttribute("aria-pressed", "true");
+        micButton.title = "Stop listening";
+        micButton.setAttribute("aria-label", "Stop listening");
+        updateComposerStatus("Listening... speak your legal question");
+    };
+
+    speechRecognition.onresult = (event) => {
+        const transcript = Array.from(event.results)
+            .map(result => result[0].transcript)
+            .join("")
+            .trim();
+        const separator = speechBaseText && transcript ? " " : "";
+        const input = document.getElementById("buddy-input");
+        if (input) {
+            input.value = speechBaseText + separator + transcript;
+            input.dispatchEvent(new Event("input"));
+        }
+    };
+
+    speechRecognition.onerror = (event) => {
+        if (event.error === "network" && speechRecognition.lang === "en-IN" && !speechLanguageFallbackTried) {
+            speechLanguageFallbackTried = true;
+            isListening = false;
+            speechRecognition.lang = "en-US";
+            updateComposerStatus("Retrying speech recognition...");
+            return;
+        }
+
+        const messages = {
+            "not-allowed": "Microphone permission was denied",
+            "audio-capture": "No microphone was found",
+            "network": "Browser speech service unavailable. Try Chrome or Edge with microphone access enabled."
+        };
+        updateComposerStatus(messages[event.error] || "Could not hear that. Please try again.");
+    };
+
+    speechRecognition.onend = () => {
+        if (speechLanguageFallbackTried && speechRecognition.lang === "en-US" && !isListening) {
+            speechLanguageFallbackTried = false;
+            updateComposerStatus("Retrying speech recognition...");
+            setTimeout(() => {
+                try {
+                    speechRecognition.start();
+                } catch (error) {
+                    updateComposerStatus("Could not restart speech recognition. Please try again.");
+                }
+            }, 150);
+            return;
+        }
+
+        isListening = false;
+        micButton.classList.remove("listening");
+        micButton.setAttribute("aria-pressed", "false");
+        micButton.title = "Speak your legal question";
+        micButton.setAttribute("aria-label", "Speak your legal question");
+        setTimeout(() => updateComposerStatus("🛡️ Privacy Guard: Automatically protects your Aadhaar, PAN, phone & vehicle numbers."), 2500);
+    };
+}
+
+function updateComposerStatus(message) {
+    const status = document.getElementById("composer-status-text");
+    if (status) status.textContent = message;
+}
+
+function toggleSpeechRecognition() {
+    if (!speechRecognition) {
+        updateComposerStatus("Speech recognition is not supported in this browser.");
+        return;
+    }
+
+    if (isListening) {
+        speechRecognition.stop();
+        return;
+    }
+
+    const input = document.getElementById("buddy-input");
+    speechBaseText = (input && input.value ? input.value : "").trim();
+    speechRecognition.lang = "en-IN";
+    speechLanguageFallbackTried = false;
+    try {
+        speechRecognition.start();
+    } catch (error) {
+        updateComposerStatus("Microphone is already starting. Please try again.");
+    }
 }
 
 /* ===================================================
@@ -216,17 +332,18 @@ function formatLegalBuddyOutput(rawText) {
         if (trimmed.startsWith("### 🛑") || trimmed.includes("Legal Assessment")) {
             const body = trimmed.replace(/###.*?\n/, "").trim();
             const lowerBody = body.toLowerCase();
+            const primaryVerdict = lowerBody.split(/\bhowever\b|\bbut\b|\balthough\b/)[0];
             
             let verdictType = "permitted";
             let verdictTitle = "✅ LAWFUL / PERMITTED UNDER INDIAN LAW";
             
-            if (lowerBody.includes("illegal") || lowerBody.includes("abuse of power") || lowerBody.includes("prohibited")) {
+            if (primaryVerdict.includes("illegal") || primaryVerdict.includes("abuse of power") || primaryVerdict.includes("prohibited")) {
                 verdictType = "illegal";
                 verdictTitle = "🛑 ILLEGAL / ABUSE OF POWER";
-            } else if (lowerBody.includes("scam") || lowerBody.includes("fraud") || lowerBody.includes("criminal offence")) {
+            } else if (primaryVerdict.includes("scam") || primaryVerdict.includes("fraud") || primaryVerdict.includes("criminal offence")) {
                 verdictType = "criminal";
                 verdictTitle = "🚨 CRIMINAL OFFENCE / SCAM ALERT";
-            } else if (lowerBody.includes("violation") || lowerBody.includes("penalty") || lowerBody.includes("offence")) {
+            } else if (primaryVerdict.includes("violation") || primaryVerdict.includes("penalty") || primaryVerdict.includes("offence")) {
                 verdictType = "violation";
                 verdictTitle = "⚠️ CITIZEN STATUTORY VIOLATION";
             }
@@ -379,6 +496,26 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
+async function readApiResponse(response) {
+    const responseText = await response.text();
+    let data = null;
+
+    try {
+        data = responseText ? JSON.parse(responseText) : {};
+    } catch (error) {
+        if (!response.ok) {
+            throw new Error(`Server error (${response.status}): ${responseText.replace(/<[^>]*>/g, "").trim() || "The server returned an unreadable response."}`);
+        }
+        throw new Error("The server returned an invalid response. Please restart the application and try again.");
+    }
+
+    if (!response.ok) {
+        throw new Error(data.detail || data.message || `Server error (${response.status})`);
+    }
+
+    return data;
+}
+
 async function submitBuddyQuery(e) {
     if (e && e.preventDefault) e.preventDefault();
     const input = document.getElementById("buddy-input");
@@ -407,7 +544,7 @@ async function submitBuddyQuery(e) {
     loadingMsg.className = "chat-bubble bot-bubble typing-bubble";
     loadingMsg.id = "active-typing-loader";
     loadingMsg.innerHTML = `
-        <div class="bot-avatar">⚖️</div>
+            <div class="bot-avatar">🛂</div>
         <div class="bubble-content">
             <div class="typing-indicator">
                 <span class="dot"></span>
@@ -427,25 +564,10 @@ async function submitBuddyQuery(e) {
             body: JSON.stringify({ question: query, query: query, mode: "hybrid", top_k: 5 })
         });
 
-        const data = await res.json();
+        const data = await readApiResponse(res);
         
         const loader = document.getElementById("active-typing-loader");
         if (loader) loader.remove();
-
-        if (!res.ok) {
-            const errorDetail = data.detail || "Server returned an error processing your query.";
-            const errorMsg = document.createElement("div");
-            errorMsg.className = "chat-bubble bot-bubble";
-            errorMsg.innerHTML = `
-                <div class="bot-avatar">⚠️</div>
-                <div class="bubble-content">
-                    <p><strong>Notice:</strong> ${escapeHtml(errorDetail)}</p>
-                </div>
-            `;
-            stream.appendChild(errorMsg);
-            stream.scrollTop = stream.scrollHeight;
-            return;
-        }
 
         const botMsg = document.createElement("div");
         botMsg.className = "chat-bubble bot-bubble";
@@ -453,11 +575,10 @@ async function submitBuddyQuery(e) {
         const formattedAnswer = formatLegalBuddyOutput(data.answer);
         
         botMsg.innerHTML = `
-            <div class="bot-avatar">⚖️</div>
+            <div class="bot-avatar">🛂</div>
             <div class="bubble-content">
                 <div class="bubble-meta">
                     <strong>Indian Citizen Legal Rights Assistant AI</strong>
-                    <span class="confidence-pill">Confidence: ${Math.round((data.confidence_score || 0.95) * 100)}%</span>
                 </div>
                 <div class="legal-answer-payload">
                     ${formattedAnswer}
@@ -509,7 +630,7 @@ async function testRetrievalPipeline() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ query: query, mode: modeSelect.value, top_k: 5 })
         });
-        const data = await res.json();
+        const data = await readApiResponse(res);
 
         let html = `<div style="margin-bottom:12px;font-size:0.85rem;color:#64748b;">Retrieved <strong>${data.total_results}</strong> candidate sections in <strong>${data.retrieval_latency_ms.toFixed(2)} ms</strong></div>`;
         
