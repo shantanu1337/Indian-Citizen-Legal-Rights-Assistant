@@ -1,4 +1,4 @@
-// Indian Citizen Legal Rights Assistant — Client Engine with Robust Voice-to-Speech (STT) & TTS
+// Indian Citizen Legal Rights Assistant — Clean & Systematic Client Logic
 
 document.addEventListener("DOMContentLoaded", () => {
     initNavigation();
@@ -8,10 +8,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 let isSpeaking = false;
 let currentUtterance = null;
-let isRecording = false;
-let recognition = null;
-let silenceTimer = null;
-let finalTranscribedQuery = "";
 
 function initNavigation() {
     const tabs = document.querySelectorAll(".nav-tab");
@@ -38,194 +34,7 @@ function initComposerAutoExpand() {
 }
 
 /* ===================================================
-   ROBUST VOICE-TO-TEXT SPEECH RECOGNITION & AUTO-ENTER
-   =================================================== */
-async function toggleVoiceInput(event) {
-    if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-    }
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-        alert("Speech-to-text recognition requires Google Chrome, Microsoft Edge, Brave, or Chrome on Android. Please use a supported browser.");
-        return;
-    }
-
-    if (isRecording) {
-        // If already recording, stop and auto-submit
-        stopRecordingState();
-        if (finalTranscribedQuery.trim().length > 0) {
-            autoSubmitQuery(finalTranscribedQuery);
-        }
-        return;
-    }
-
-    // Cancel any active bot speaking before recording user
-    if (isSpeaking && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-        isSpeaking = false;
-    }
-
-    // Request Mic permission explicitly if mediaDevices is available
-    try {
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            // Release track immediately after permission check
-            stream.getTracks().forEach(track => track.stop());
-        }
-    } catch (err) {
-        console.warn("Microphone permission prompt warning:", err);
-        const statusText = document.getElementById("composer-status-text");
-        if (statusText && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError")) {
-            statusText.innerHTML = "⚠️ <strong style='color:#ef4444;'>Microphone permission denied.</strong> Please click the camera/mic icon in your address bar to allow access.";
-            return;
-        }
-    }
-
-    startRecognitionSession(SpeechRecognition);
-}
-
-function startRecognitionSession(SpeechRecognitionClass) {
-    try {
-        if (recognition) {
-            try { recognition.abort(); } catch (e) {}
-        }
-
-        recognition = new SpeechRecognitionClass();
-        recognition.continuous = false; // Capture continuous utterance and trigger auto-enter on pause
-        recognition.interimResults = true;
-        recognition.maxAlternatives = 1;
-        recognition.lang = "en-IN"; // Prefer Indian English
-
-        finalTranscribedQuery = "";
-
-        recognition.onstart = () => {
-            isRecording = true;
-            const micBtn = document.getElementById("mic-button");
-            const statusText = document.getElementById("composer-status-text");
-            const input = document.getElementById("buddy-input");
-
-            if (micBtn) {
-                micBtn.classList.add("recording");
-                micBtn.innerHTML = '<span class="mic-icon">🔴</span>';
-                micBtn.title = "Recording... Tap to stop & auto-send";
-            }
-            if (statusText) {
-                statusText.innerHTML = "🎙️ <strong style='color:#ef4444;'>LISTENING...</strong> Speak your legal query clearly (auto-sends when done)";
-            }
-            if (input) {
-                input.placeholder = "🎙️ Listening... Speak now (will auto-enter when you finish)";
-            }
-        };
-
-        recognition.onresult = (event) => {
-            let interimTranscript = "";
-            let finalPart = "";
-
-            for (let i = event.resultIndex; i < event.results.length; ++i) {
-                if (event.results[i].isFinal) {
-                    finalPart += event.results[i][0].transcript;
-                } else {
-                    interimTranscript += event.results[i][0].transcript;
-                }
-            }
-
-            const currentSpokenText = (finalPart || interimTranscript).trim();
-            if (currentSpokenText) {
-                finalTranscribedQuery = currentSpokenText;
-                const input = document.getElementById("buddy-input");
-                if (input) {
-                    input.value = currentSpokenText;
-                    input.style.height = "auto";
-                    input.style.height = Math.min(120, input.scrollHeight) + "px";
-                }
-
-                // Reset silence timer on every spoken syllable
-                clearTimeout(silenceTimer);
-                silenceTimer = setTimeout(() => {
-                    if (isRecording && finalTranscribedQuery.trim().length > 0) {
-                        try { recognition.stop(); } catch (e) {}
-                    }
-                }, 1200);
-            }
-        };
-
-        recognition.onerror = (event) => {
-            console.error("Speech recognition error:", event.error);
-            clearTimeout(silenceTimer);
-            const statusText = document.getElementById("composer-status-text");
-            
-            if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-                if (statusText) {
-                    statusText.innerHTML = "⚠️ <strong style='color:#ef4444;'>Microphone blocked.</strong> Click the lock/settings icon in the URL bar to allow microphone access.";
-                }
-            } else if (event.error !== "no-speech") {
-                if (statusText) {
-                    statusText.innerHTML = `⚠️ Voice capture error (${event.error}). Please type your query or try again.`;
-                }
-            }
-            stopRecordingState();
-        };
-
-        recognition.onend = () => {
-            clearTimeout(silenceTimer);
-            const captured = finalTranscribedQuery.trim();
-            stopRecordingState();
-
-            // Automatic Enter / Auto-Submit if we have text
-            if (captured.length > 0) {
-                autoSubmitQuery(captured);
-            }
-        };
-
-        recognition.start();
-
-    } catch (e) {
-        console.error("Failed to start SpeechRecognition:", e);
-        stopRecordingState();
-    }
-}
-
-function stopRecordingState() {
-    isRecording = false;
-    clearTimeout(silenceTimer);
-    if (recognition) {
-        try { recognition.stop(); } catch (e) {}
-    }
-
-    const micBtn = document.getElementById("mic-button");
-    const statusText = document.getElementById("composer-status-text");
-    const input = document.getElementById("buddy-input");
-
-    if (micBtn) {
-        micBtn.classList.remove("recording");
-        micBtn.innerHTML = '<span class="mic-icon">🎙️</span>';
-        micBtn.title = "Click to speak & auto-send";
-    }
-    if (statusText && !statusText.innerHTML.includes("Microphone blocked")) {
-        statusText.innerHTML = "🛡️ Privacy Guard: Automatically protects your Aadhaar, PAN, phone & vehicle numbers.";
-    }
-    if (input) {
-        input.placeholder = "Type your legal question or tap mic to speak...";
-    }
-}
-
-function autoSubmitQuery(textToSend) {
-    const input = document.getElementById("buddy-input");
-    if (input) {
-        input.value = textToSend;
-        input.style.height = "auto";
-    }
-    finalTranscribedQuery = "";
-    const form = document.getElementById("buddy-form");
-    if (form) {
-        form.dispatchEvent(new Event("submit"));
-    }
-}
-
-/* ===================================================
-   TEXT-TO-SPEECH (BOT VOICE SYNTHESIS)
+   TEXT-TO-SPEECH (BOT VOICE SYNTHESIS FOR LISTEN ALOUD)
    =================================================== */
 function initSpeechSynthesis() {
     if ('speechSynthesis' in window) {
@@ -499,10 +308,9 @@ function escapeHtml(text) {
 async function submitBuddyQuery(e) {
     if (e && e.preventDefault) e.preventDefault();
     const input = document.getElementById("buddy-input");
-    const query = (input.value || finalTranscribedQuery || "").trim();
+    const query = (input.value || "").trim();
     if (!query) return;
 
-    finalTranscribedQuery = "";
     const stream = document.getElementById("chat-stream");
 
     // Render User Message
