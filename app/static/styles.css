@@ -952,23 +952,264 @@ body {
     line-height: 1.45;
 }
 
-/* ================= Responsive Layout ================= */
+/* ================= Comprehensive Mobile & Tablet Responsiveness ================= */
 @media (max-width: 768px) {
     .app-header {
         padding: 10px 14px;
         flex-direction: column;
+        gap: 8px;
+        align-items: stretch;
+    }
+    
+    .header-left {
         gap: 10px;
     }
-    
+
+    .brand-badge {
+        width: 36px;
+        height: 36px;
+        font-size: 20px;
+        border-radius: 10px;
+    }
+
+    .brand-title {
+        font-size: 1.02rem;
+    }
+
+    .brand-tagline {
+        font-size: 0.7rem;
+    }
+
+    .header-center {
+        width: 100%;
+    }
+
+    .nav-tabs {
+        width: 100%;
+        display: flex;
+    }
+
+    .nav-tab {
+        flex: 1;
+        text-align: center;
+        padding: 7px 8px;
+        font-size: 0.78rem;
+    }
+
+    .chat-stream {
+        padding: 14px 10px;
+        gap: 14px;
+    }
+
     .chat-bubble {
         max-width: 100%;
+        gap: 8px;
     }
-    
+
+    .bot-avatar, .user-avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 15px;
+        border-radius: 10px;
+    }
+
+    .bubble-content {
+        padding: 14px 12px;
+        border-radius: 14px;
+    }
+
+    .welcome-lead {
+        font-size: 0.88rem;
+        line-height: 1.5;
+        margin-bottom: 12px;
+    }
+
+    .prompt-suggestions {
+        padding: 10px 12px;
+    }
+
+    .suggestions-chips {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .suggestion-chip {
+        width: 100%;
+        text-align: left;
+        padding: 8px 12px;
+        font-size: 0.8rem;
+    }
+
+    /* Response Cards on Mobile */
+    .verdict-banner {
+        padding: 12px 14px;
+        margin-bottom: 12px;
+    }
+
+    .verdict-header {
+        font-size: 0.88rem;
+    }
+
+    .verdict-body {
+        font-size: 0.84rem;
+    }
+
+    .response-section-card {
+        padding: 12px 12px;
+        margin-bottom: 12px;
+    }
+
+    .section-card-title {
+        font-size: 0.88rem;
+    }
+
+    .statute-item-card {
+        padding: 8px 10px;
+    }
+
+    .statute-desc {
+        font-size: 0.82rem;
+    }
+
+    .script-box-container {
+        padding: 12px;
+    }
+
+    .script-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .btn-copy-script {
+        width: 100%;
+        padding: 6px 0;
+        text-align: center;
+    }
+
+    .script-quote {
+        font-size: 0.88rem;
+        padding: 10px 12px;
+    }
+
+    .step-card {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .step-badge {
+        width: 24px;
+        height: 24px;
+        font-size: 0.78rem;
+    }
+
+    .step-title {
+        font-size: 0.84rem;
+    }
+
+    .step-desc {
+        font-size: 0.82rem;
+    }
+
+    .helpline-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+
+    .helpline-btn {
+        justify-content: center;
+        padding: 8px 6px;
+        font-size: 0.74rem;
+        text-align: center;
+    }
+
+    .response-actions-bar {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .btn-tool {
+        width: 100%;
+        justify-content: center;
+        padding: 8px;
+    }
+
+    /* Composer on Mobile */
+    .composer-zone {
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) 10px;
+    }
+
+    .composer-safety {
+        font-size: 0.68rem;
+        margin-bottom: 6px;
+    }
+
+    .composer-form {
+        padding: 4px 6px 4px 14px;
+        border-radius: 24px;
+        gap: 8px;
+    }
+
+    .composer-form textarea {
+        font-size: 16px; /* Prevents auto-zoom on iOS Safari */
+        height: 24px;
+        line-height: 24px;
+    }
+
+    .btn-send {
+        height: 34px;
+        padding: 0 14px;
+        font-size: 0.82rem;
+    }
+
+    /* Evaluation View on Mobile */
+    .eval-layout {
+        padding: 16px 12px;
+    }
+
+    .eval-hero h2 {
+        font-size: 1.15rem;
+    }
+
+    .eval-hero p {
+        font-size: 0.82rem;
+        margin-bottom: 16px;
+    }
+
     .eval-cards-grid {
         grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 16px;
     }
-    
+
+    .stat-card {
+        padding: 12px 8px;
+    }
+
+    .stat-number {
+        font-size: 1.6rem;
+    }
+
+    .stat-tag {
+        font-size: 0.65rem;
+    }
+
+    .stat-label {
+        font-size: 0.72rem;
+    }
+
+    .eval-tester-card {
+        padding: 16px 12px;
+    }
+
     .tester-controls {
         flex-direction: column;
+        gap: 8px;
+    }
+
+    .btn-test {
+        width: 100%;
     }
 }
+
