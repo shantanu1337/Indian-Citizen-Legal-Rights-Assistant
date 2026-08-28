@@ -87,7 +87,7 @@ def ask_legal_question(req: QueryRequest, db: Session = Depends(get_db)):
     }
     
     return QueryResponse(
-        question=req.question,
+        question=raw_text,
         sanitized_question=sanitized_query,
         answer=answer_res["answer"],
         citations=[CitationItem(**c) for c in answer_res["citations"]],

@@ -1,5 +1,5 @@
-// Indian Citizen Legal Rights Assistant — PWA Service Worker
-const CACHE_NAME = 'iclr-lawyer-v1';
+// Indian Citizen Legal Rights Assistant — PWA Service Worker (v2 Network-First)
+const CACHE_NAME = 'iclr-lawyer-v2';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -10,24 +10,22 @@ const ASSETS_TO_CACHE = [
   '/icon-512.png'
 ];
 
-// Install Event: Pre-cache app shell assets
+// Install Event
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[Service Worker] Pre-caching offline shell');
-      return cache.addAll(ASSETS_TO_CACHE);
-    }).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
   );
 });
 
-// Activate Event: Clean up old caches
+// Activate Event: Clear older caches immediately
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keyList) => {
       return Promise.all(
         keyList.map((key) => {
           if (key !== CACHE_NAME) {
-            console.log('[Service Worker] Removing old cache', key);
+            console.log('[Service Worker] Deleting old cache:', key);
             return caches.delete(key);
           }
         })
@@ -36,44 +34,33 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch Event: Network-first with offline cache fallback for API, Cache-first for static
+// Fetch Event: Network-First for HTML/JS/CSS, Cache fallback for offline
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // If API route or non-GET, use network directly
+  // Direct pass-through for API calls or non-GET methods
   if (url.pathname.startsWith('/api/') || event.request.method !== 'GET') {
     return;
   }
 
+  // Network-First strategy
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        // Return cached version and fetch update in background
-        fetch(event.request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, networkResponse.clone());
-            });
-          }
-        }).catch(() => {});
-        return cachedResponse;
-      }
-
-      return fetch(event.request).then((networkResponse) => {
-        if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
-          return networkResponse;
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const cloned = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned));
         }
-        const responseToCache = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseToCache);
-        });
         return networkResponse;
-      }).catch(() => {
-        // Offline fallback
-        if (event.request.mode === 'navigate') {
-          return caches.match('/index.html') || caches.match('/');
-        }
-      });
-    })
+      })
+      .catch(() => {
+        // Fallback to cache if offline
+        return caches.match(event.request).then((cached) => {
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') {
+            return caches.match('/index.html');
+          }
+        });
+      })
   );
 });
