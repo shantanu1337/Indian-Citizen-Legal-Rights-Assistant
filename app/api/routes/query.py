@@ -17,9 +17,11 @@ router = APIRouter(prefix="/query", tags=["RAG Assistant"])
 query_rewriter = LegalQueryRewriter()
 
 class QueryRequest(BaseModel):
-    question: str = Field(..., description="Citizen question regarding Indian law")
+    question: Optional[str] = Field(None, description="Citizen question regarding Indian law")
+    query: Optional[str] = Field(None, description="Alternative field for citizen query")
     top_k: int = Field(5, ge=1, le=20)
     act_id: Optional[int] = None
+    mode: Optional[str] = Field("hybrid", description="Search mode: hybrid, bm25, or dense")
 
 class CitationItem(BaseModel):
     citation_tag: str
@@ -44,18 +46,22 @@ class QueryResponse(BaseModel):
 def ask_legal_question(req: QueryRequest, db: Session = Depends(get_db)):
     start_total = time.perf_counter()
     
+    raw_text = (req.question or req.query or "").strip()
+    if not raw_text:
+        raise HTTPException(status_code=400, detail="A question or query must be provided.")
+    
     pii_guard = get_pii_guard()
     injection_guard = get_injection_guard()
     hybrid, reranker = get_retrieval_system(db)
     generator = get_answer_generator()
     
     # 1. Prompt Injection Safety Check
-    is_safe, injection_reason = injection_guard.check_query(req.question)
+    is_safe, injection_reason = injection_guard.check_query(raw_text)
     if not is_safe:
         raise HTTPException(status_code=400, detail=injection_reason)
         
     # 2. PII Detection & Redaction
-    sanitized_query, pii_info = pii_guard.sanitize(req.question)
+    sanitized_query, pii_info = pii_guard.sanitize(raw_text)
     
     # 3. Query Understanding & Expansion (Phase 6 Advanced RAG)
     retrieval_query = query_rewriter.rewrite(sanitized_query)

@@ -424,13 +424,28 @@ async function submitBuddyQuery(e) {
         const res = await fetch("/api/v1/query", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ query: query, mode: "hybrid", top_k: 5 })
+            body: JSON.stringify({ question: query, query: query, mode: "hybrid", top_k: 5 })
         });
 
         const data = await res.json();
         
         const loader = document.getElementById("active-typing-loader");
         if (loader) loader.remove();
+
+        if (!res.ok) {
+            const errorDetail = data.detail || "Server returned an error processing your query.";
+            const errorMsg = document.createElement("div");
+            errorMsg.className = "chat-bubble bot-bubble";
+            errorMsg.innerHTML = `
+                <div class="bot-avatar">⚠️</div>
+                <div class="bubble-content">
+                    <p><strong>Notice:</strong> ${escapeHtml(errorDetail)}</p>
+                </div>
+            `;
+            stream.appendChild(errorMsg);
+            stream.scrollTop = stream.scrollHeight;
+            return;
+        }
 
         const botMsg = document.createElement("div");
         botMsg.className = "chat-bubble bot-bubble";
@@ -469,7 +484,7 @@ async function submitBuddyQuery(e) {
         errorMsg.innerHTML = `
             <div class="bot-avatar">⚠️</div>
             <div class="bubble-content">
-                <p><strong>Connection Error:</strong> Could not reach legal assistant server. Please check your network or refresh.</p>
+                <p><strong>Connection Error:</strong> ${escapeHtml(err.message || "Could not reach legal assistant server. Please check your network or refresh.")}</p>
             </div>
         `;
         stream.appendChild(errorMsg);
