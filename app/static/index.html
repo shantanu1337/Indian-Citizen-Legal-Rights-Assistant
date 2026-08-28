@@ -2,8 +2,19 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Indian Citizen Legal Rights Assistant (ICLR Lawyer)</title>
+    
+    <!-- PWA Manifest & App Icons -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    <meta name="theme-color" content="#ea580c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="ICLR Lawyer">
+
     <link rel="stylesheet" href="styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,6 +44,10 @@
             </div>
 
             <div class="header-right">
+                <button type="button" id="pwa-install-btn" class="btn-install-app" onclick="triggerPwaInstall()" title="Install app on your phone or desktop">
+                    <span class="install-icon">📲</span>
+                    <span class="install-text">Install App</span>
+                </button>
             </div>
         </header>
 
@@ -50,7 +65,7 @@
                                     <strong>Indian Citizen Legal Rights Assistant AI</strong>
                                     <span class="badge-gemini">Grounded Indian Law</span>
                                 </div>
-                                <p class="welcome-lead">Namaste! I am your <strong>Indian Citizen Legal Rights & Defense Guide</strong>. Ask me anything regarding traffic stops, police powers, arrest safeguards, FIR filing, online cyber scams, tenant disputes, consumer claims, or workplace rights. Type your situation below to get instant legal guidance.</p>
+                                <p class="welcome-lead">Namaste! I am your <strong>Indian Citizen Legal Rights & Defense Guide</strong>. Ask me anything regarding traffic stops, police powers, arrest safeguards, FIR filing, online cyber scams, tenant disputes, consumer claims, or workplace rights. Tap <strong>📲 Install App</strong> above to save this assistant directly on your phone's home screen.</p>
                                 
                                 <!-- Clean Prompt Suggestions -->
                                 <div class="prompt-suggestions">
@@ -150,6 +165,25 @@
                 </div>
             </section>
         </main>
+    </div>
+
+    <!-- iOS PWA Install Guide Modal (Shown only if on iOS Safari) -->
+    <div id="ios-install-modal" class="ios-modal-overlay" onclick="closeIosInstallModal(event)">
+        <div class="ios-modal-card" onclick="event.stopPropagation()">
+            <div class="ios-modal-header">
+                <h3>📲 Install on iPhone / iPad</h3>
+                <button type="button" class="ios-modal-close" onclick="closeIosInstallModal()">✕</button>
+            </div>
+            <div class="ios-modal-body">
+                <p>To install <strong>ICLR Lawyer</strong> as a standalone app on your Apple device:</p>
+                <ol>
+                    <li>Tap the <strong>Share</strong> button <span class="ios-icon">⎋</span> at the bottom of Safari.</li>
+                    <li>Scroll down and tap <strong>Add to Home Screen</strong> <span class="ios-icon">⊞</span>.</li>
+                    <li>Tap <strong>Add</strong> in the top-right corner.</li>
+                </ol>
+            </div>
+            <button type="button" class="btn-ios-got-it" onclick="closeIosInstallModal()">Got it!</button>
+        </div>
     </div>
 
     <script src="app.js"></script>

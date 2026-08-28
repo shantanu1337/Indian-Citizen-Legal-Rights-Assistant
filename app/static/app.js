@@ -1,13 +1,15 @@
-// Indian Citizen Legal Rights Assistant — Clean & Systematic Client Logic
+// Indian Citizen Legal Rights Assistant — Client Logic with Full PWA Install Support
 
 document.addEventListener("DOMContentLoaded", () => {
     initNavigation();
     initComposerAutoExpand();
     initSpeechSynthesis();
+    initPwaInstall();
 });
 
 let isSpeaking = false;
 let currentUtterance = null;
+let deferredInstallPrompt = null;
 
 function initNavigation() {
     const tabs = document.querySelectorAll(".nav-tab");
@@ -31,6 +33,78 @@ function initComposerAutoExpand() {
         this.style.height = "auto";
         this.style.height = Math.min(120, this.scrollHeight) + "px";
     });
+}
+
+/* ===================================================
+   PROGRESSIVE WEB APP (PWA) INSTALL LOGIC
+   =================================================== */
+function initPwaInstall() {
+    // 1. Register Service Worker
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then((reg) => console.log('[PWA] Service Worker registered successfully:', reg.scope))
+                .catch((err) => console.warn('[PWA] Service Worker registration failed:', err));
+        });
+    }
+
+    // 2. Listen for BeforeInstallPrompt Event (Android, Chrome, Edge, Desktop)
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const installBtn = document.getElementById('pwa-install-btn');
+        if (installBtn) {
+            installBtn.style.display = 'inline-flex';
+            installBtn.classList.add('pulse-install');
+        }
+    });
+
+    // 3. Listen for successful App Installation
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        const installBtn = document.getElementById('pwa-install-btn');
+        if (installBtn) {
+            installBtn.innerHTML = '<span>✅ App Installed</span>';
+            setTimeout(() => { installBtn.style.display = 'none'; }, 4000);
+        }
+    });
+}
+
+function triggerPwaInstall() {
+    // Check if on iOS Safari
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+    if (isStandalone) {
+        alert("ICLR Lawyer is already installed on your device!");
+        return;
+    }
+
+    if (deferredInstallPrompt) {
+        // Native Android / Desktop Chrome prompt
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then((choiceResult) => {
+            if (choiceResult.outcome === 'accepted') {
+                console.log('[PWA] User accepted the install prompt');
+            } else {
+                console.log('[PWA] User dismissed the install prompt');
+            }
+            deferredInstallPrompt = null;
+        });
+    } else if (isIos) {
+        // Show iOS instructions modal
+        const modal = document.getElementById('ios-install-modal');
+        if (modal) modal.classList.add('active');
+    } else {
+        // Fallback for browsers that don't emit beforeinstallprompt immediately
+        alert("To install as an app:\n\n• On Android/Chrome: Tap Chrome menu (⋮) -> 'Install App' or 'Add to Home screen'\n• On iPhone/Safari: Tap Share button (⎋) -> 'Add to Home Screen'\n• On PC/Mac: Click the install icon (⊕) in the browser address bar");
+    }
+}
+
+function closeIosInstallModal(event) {
+    if (event) event.stopPropagation();
+    const modal = document.getElementById('ios-install-modal');
+    if (modal) modal.classList.remove('active');
 }
 
 /* ===================================================

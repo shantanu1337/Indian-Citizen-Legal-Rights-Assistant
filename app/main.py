@@ -35,7 +35,7 @@ app.include_router(search.router, prefix="/api/v1")
 app.include_router(query.router, prefix="/api/v1")
 app.include_router(evaluation.router, prefix="/api/v1")
 
-# Mount Static frontend UI
+# Mount Static frontend UI and PWA endpoints
 static_dir = Path(__file__).resolve().parent / "static"
 
 @app.get("/", include_in_schema=False)
@@ -44,6 +44,20 @@ async def serve_root():
     if index_file.exists():
         return FileResponse(str(index_file))
     return {"message": "Indian Citizen Legal Rights Assistant is running"}
+
+@app.get("/sw.js", include_in_schema=False)
+async def serve_service_worker():
+    sw_file = static_dir / "sw.js"
+    if sw_file.exists():
+        return FileResponse(str(sw_file), media_type="application/javascript")
+    return {"error": "sw.js not found"}
+
+@app.get("/manifest.json", include_in_schema=False)
+async def serve_manifest():
+    manifest_file = static_dir / "manifest.json"
+    if manifest_file.exists():
+        return FileResponse(str(manifest_file), media_type="application/manifest+json")
+    return {"error": "manifest.json not found"}
 
 if static_dir.exists():
     app.mount("/", StaticFiles(directory=str(static_dir), html=True), name="static")
