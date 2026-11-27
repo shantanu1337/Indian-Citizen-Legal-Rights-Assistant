@@ -3,24 +3,21 @@ from urllib.parse import quote_plus
 from typing import List, Dict, Any, Tuple
 
 OFFICIAL_ACT_URLS = [
-    ("motor vehicles", "https://www.indiacode.nic.in/handle/123456789/1798"),
-    ("information technology", "https://www.indiacode.nic.in/handle/123456789/1999"),
-    ("consumer protection", "https://www.indiacode.nic.in/handle/123456789/15256"),
-    ("indian contract", "https://www.indiacode.nic.in/handle/123456789/2187"),
-    ("right to information", "https://www.indiacode.nic.in/handle/123456789/2065"),
-    ("bharatiya nagarik suraksha", "https://www.indiacode.nic.in/handle/123456789/20062"),
-    ("bnss", "https://www.indiacode.nic.in/handle/123456789/20062"),
-    ("code of criminal procedure", "https://www.indiacode.nic.in/handle/123456789/16225"),
-    ("bharatiya nyaya sanhita", "https://www.indiacode.nic.in/handle/123456789/20063"),
-    ("indian penal code", "https://www.indiacode.nic.in/handle/123456789/2263"),
-    ("constitution", "https://legislative.gov.in/constitution-of-india/"),
+    ("motor vehicles", "https://indiacode.gov.in/items/ff0804e4-187d-4dd3-98c5-f48c903d2298"),
+    ("information technology", "https://indiacode.gov.in/items/9ea8d4b3-77c8-446e-bbc1-2701188ae049"),
+    ("consumer protection", "https://indiacode.gov.in/items/a0443ab1-cbe3-451c-b6a9-e24588813010"),
+    ("indian contract", "https://indiacode.gov.in/items/bed694e8-33e7-4d81-94f8-fb894b85f111"),
+    ("right to information", "https://indiacode.gov.in/items/6fa557d9-5620-4002-ba6c-aef1ee6daca0"),
+    ("indian penal code", "https://indiacode.gov.in/items/0a10cc58-673f-4432-8b71-0e9e758814a5"),
+    ("constitution", "https://www.legislative.gov.in/constitution-of-india"),
 ]
 
 
 def _resolve_official_url(act_title: str, section_num: str, raw_url: str) -> str:
-    """Return a specific official IndiaCode / Govt law URL instead of a bare homepage."""
+    """Return a live official indiacode.gov.in / legislative.gov.in URL."""
     cleaned = (raw_url or "").strip().rstrip("/")
-    if cleaned and cleaned not in ("https://www.indiacode.nic.in", "http://www.indiacode.nic.in"):
+    # Ignore legacy indiacode.nic.in URLs (site migrated to indiacode.gov.in)
+    if cleaned and "indiacode.nic.in" not in cleaned:
         return raw_url
 
     act_lower = (act_title or "").lower()
@@ -29,7 +26,7 @@ def _resolve_official_url(act_title: str, section_num: str, raw_url: str) -> str
             return url
 
     query_str = f"{act_title} Section {section_num}".strip()
-    return f"https://www.indiacode.nic.in/simple-search?query={quote_plus(query_str)}"
+    return f"https://indiacode.gov.in/search?query={quote_plus(query_str)}"
 
 class LegalContextBuilder:
     """
