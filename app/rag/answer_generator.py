@@ -25,13 +25,19 @@ class LegalAnswerGenerator:
             "gemini-flash-latest",
             "gemini-3.1-flash-lite"
         ]
+        self._working_model: Optional[str] = None
 
     def _call_gemini_api(self, prompt: str) -> Optional[str]:
         if not self.api_key:
             return None
 
-        # Build candidate model list with primary model first
-        models_to_try = [self.model.replace("models/", "")]
+        # Build candidate model list with cached working model first
+        models_to_try = []
+        if self._working_model:
+            models_to_try.append(self._working_model)
+        primary = self.model.replace("models/", "")
+        if primary not in models_to_try:
+            models_to_try.append(primary)
         for m in self.fallback_models:
             if m not in models_to_try:
                 models_to_try.append(m)
@@ -68,6 +74,7 @@ class LegalAnswerGenerator:
                                 text = parts[0].get("text", "")
                                 if "Legal Disclaimer" not in text and "Disclaimer" not in text:
                                     text += f"\n\n### ⚖️ Legal Disclaimer\n{LegalDisclaimer.get_standard_disclaimer()}"
+                                self._working_model = model_name
                                 return text.strip()
                     else:
                         print(f"[Gemini API Model {model_name} Status {resp.status_code}]: Retrying next model...")

@@ -46,6 +46,7 @@ FALLBACK_MODELS = [
     "gemini-flash-latest",
     "gemini-3.1-flash-lite",
 ]
+_working_model: str | None = None
 
 
 def _get_api_key() -> str:
@@ -54,7 +55,11 @@ def _get_api_key() -> str:
 
 def _get_models_to_try() -> list[str]:
     primary = (settings.LLM_MODEL or os.getenv("LLM_MODEL") or "gemini-3.5-flash").replace("models/", "")
-    models = [primary]
+    models = []
+    if _working_model:
+        models.append(_working_model)
+    if primary not in models:
+        models.append(primary)
     for m in FALLBACK_MODELS:
         if m not in models:
             models.append(m)
@@ -164,10 +169,11 @@ def translate_text(text: str, source_lang: str, target_lang: str) -> str:
         "generationConfig": {"temperature": 0.1, "maxOutputTokens": 4000}
     }
 
+    global _working_model
     for model_name in _get_models_to_try():
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
         try:
-            with httpx.Client(timeout=15.0) as client:
+            with httpx.Client(timeout=12.0) as client:
                 resp = client.post(url, json=payload)
                 if resp.status_code == 200:
                     data = resp.json()
@@ -177,6 +183,7 @@ def translate_text(text: str, source_lang: str, target_lang: str) -> str:
                         if parts:
                             translated = parts[0].get("text", "").strip()
                             if translated:
+                                _working_model = model_name
                                 return translated
                 else:
                     print(f"[Translation] Model {model_name} returned status {resp.status_code}, trying next...")
