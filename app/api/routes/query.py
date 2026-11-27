@@ -71,9 +71,10 @@ def ask_legal_question(req: QueryRequest, db: Session = Depends(get_db)):
 
     # Only translate the query to English if the input text is actually non-English
     english_query = raw_text
-    if input_lang != "en":
+    if input_lang not in ("en", "hinglish"):
         english_query = translate_to_english(raw_text, input_lang)
         print(f"[i18n] Translated query ({input_lang} -> en): {english_query[:120]}...")
+    print(f"[i18n] req.language={req.language!r}, input_lang={input_lang!r}, target_lang={target_lang!r}")
     
     pii_guard = get_pii_guard()
     injection_guard = get_injection_guard()

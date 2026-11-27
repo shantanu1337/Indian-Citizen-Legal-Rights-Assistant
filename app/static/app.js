@@ -42,6 +42,11 @@ function initLanguageSelector() {
 }
 
 function getSelectedLanguage() {
+    const langSelect = document.getElementById("lang-select");
+    if (langSelect && langSelect.value) {
+        selectedLanguage = langSelect.value;
+        return langSelect.value;
+    }
     return selectedLanguage || localStorage.getItem("iclr-lang") || "en";
 }
 

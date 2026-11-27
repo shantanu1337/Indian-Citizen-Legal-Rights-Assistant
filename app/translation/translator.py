@@ -15,6 +15,7 @@ DetectorFactory.seed = 0
 # Supported languages: ISO 639-1/3 code -> display name
 SUPPORTED_LANGUAGES = {
     "en": "English",
+    "hinglish": "Hinglish",
     "as": "Assamese",
     "bn": "Bengali",
     "brx": "Bodo",
@@ -149,6 +150,15 @@ def translate_text(text: str, source_lang: str, target_lang: str) -> str:
     source_name = _lang_name(source_lang)
     target_name = _lang_name(target_lang)
 
+    hinglish_note = ""
+    if target_lang == "hinglish":
+        target_name = "Hinglish (natural conversational Hindi written in Roman/English alphabet)"
+        hinglish_note = (
+            "- For Hinglish: Write conversational Hindi using ONLY English/Roman letters "
+            "(for example: 'Haan, Indian law ke mutabik traffic police aapse driving licence maang sakti hai'). "
+            "Do NOT use Devanagari script.\n"
+        )
+
     payload = {
         "contents": [{
             "role": "user",
@@ -157,6 +167,7 @@ def translate_text(text: str, source_lang: str, target_lang: str) -> str:
                     f"Translate the following legal assistant text from {source_name} to {target_name}.\n\n"
                     f"STRICT RULES:\n"
                     f"- Translate ALL prose, headings, steps, and dialogue into natural, clear {target_name}.\n"
+                    f"{hinglish_note}"
                     f"- Preserve ALL markdown formatting (###, **, >, -, numbered lists).\n"
                     f"- Preserve ALL emoji markers (🛑, 📜, 🗣️, 🛡️, ⚠️, 📞, ⚖️, ✅, 🚨) at the exact start of headings and lines.\n"
                     f"- Preserve Indian legal section numbers and Act names clearly (e.g. Section 130, Motor Vehicles Act, 1988).\n"
