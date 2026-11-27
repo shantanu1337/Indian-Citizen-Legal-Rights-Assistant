@@ -355,6 +355,8 @@ function splitSpeechChunks(text, maxLen = 200) {
 }
 
 let activeTtsBtn = null;
+let activeAudio = null;
+let activeAudioUrl = null;
 
 function resetTtsButton(btn) {
     if (btn) {
@@ -363,18 +365,28 @@ function resetTtsButton(btn) {
     }
 }
 
-function toggleTextToSpeech(text, btnElement) {
-    if (!('speechSynthesis' in window)) {
-        alert("Text-to-speech is not supported in this browser.");
-        return;
+function stopActiveTts() {
+    if (activeAudio) {
+        activeAudio.pause();
+        activeAudio.currentTime = 0;
+        activeAudio = null;
     }
+    if (activeAudioUrl) {
+        URL.revokeObjectURL(activeAudioUrl);
+        activeAudioUrl = null;
+    }
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+    isSpeaking = false;
+    resetTtsButton(activeTtsBtn);
+    activeTtsBtn = null;
+}
 
+async function toggleTextToSpeech(text, btnElement) {
     const wasSameBtn = activeTtsBtn === btnElement;
     if (isSpeaking) {
-        window.speechSynthesis.cancel();
-        isSpeaking = false;
-        resetTtsButton(activeTtsBtn);
-        activeTtsBtn = null;
+        stopActiveTts();
         if (wasSameBtn) return;
     }
 
@@ -388,59 +400,65 @@ function toggleTextToSpeech(text, btnElement) {
         sourceText = clone.innerText;
     }
     const cleanText = cleanTextForSpeech(sourceText);
-
     if (!cleanText) return;
 
-    const targetBcp47 = detectSpeechLang(cleanText);
-    const langPrefix = targetBcp47.split("-")[0];
-    const voices = window.speechSynthesis.getVoices();
-
-    // Find best matching voice: exact locale (hi-IN) -> language prefix (hi) -> Indian English fallback ONLY for English/Hinglish
-    let chosenVoice =
-        voices.find(v => v.lang.toLowerCase() === targetBcp47.toLowerCase()) ||
-        voices.find(v => v.lang.toLowerCase().startsWith(langPrefix + "-")) ||
-        voices.find(v => v.lang.toLowerCase() === langPrefix);
-
-    if (!chosenVoice && (langPrefix === "en")) {
-        chosenVoice = voices.find(v => v.lang.includes("en-IN") || v.name.includes("India"));
-    }
-
-    const chunks = splitSpeechChunks(cleanText);
-    let idx = 0;
     isSpeaking = true;
     activeTtsBtn = btnElement;
-
     if (btnElement) {
-        btnElement.innerHTML = "<span>⏹️ Stop Audio</span>";
+        btnElement.innerHTML = "<span>⏳ Loading Audio...</span>";
         btnElement.classList.add("speaking");
     }
 
-    function speakNext() {
-        if (!isSpeaking || idx >= chunks.length) {
-            isSpeaking = false;
-            resetTtsButton(activeTtsBtn);
-            activeTtsBtn = null;
+    try {
+        const res = await fetch("/api/v1/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: cleanText, language: getSelectedLanguage() })
+        });
+        if (!res.ok) throw new Error(`TTS HTTP ${res.status}`);
+
+        const blob = await res.blob();
+        if (!isSpeaking) return; // User clicked stop while loading
+
+        activeAudioUrl = URL.createObjectURL(blob);
+        activeAudio = new Audio(activeAudioUrl);
+        if (btnElement) btnElement.innerHTML = "<span>⏹️ Stop Audio</span>";
+
+        activeAudio.onended = () => stopActiveTts();
+        activeAudio.onerror = () => stopActiveTts();
+        await activeAudio.play();
+    } catch (err) {
+        console.warn("[TTS] Neural TTS failed, falling back to browser speech:", err);
+        if (!('speechSynthesis' in window) || !isSpeaking) {
+            stopActiveTts();
             return;
         }
-        const utter = new SpeechSynthesisUtterance(chunks[idx++]);
-        utter.lang = targetBcp47;
-        utter.rate = 0.98;
-        utter.pitch = 1.0;
-        if (chosenVoice) utter.voice = chosenVoice;
+        const targetBcp47 = detectSpeechLang(cleanText);
+        const langPrefix = targetBcp47.split("-")[0];
+        const voices = window.speechSynthesis.getVoices();
+        let chosenVoice =
+            voices.find(v => v.lang.toLowerCase() === targetBcp47.toLowerCase()) ||
+            voices.find(v => v.lang.toLowerCase().startsWith(langPrefix + "-"));
 
-        utter.onend = () => {
-            if (isSpeaking) speakNext();
-        };
-        utter.onerror = () => {
-            isSpeaking = false;
-            resetTtsButton(activeTtsBtn);
-            activeTtsBtn = null;
-        };
-        currentUtterance = utter;
-        window.speechSynthesis.speak(utter);
+        const chunks = splitSpeechChunks(cleanText);
+        let idx = 0;
+        if (btnElement) btnElement.innerHTML = "<span>⏹️ Stop Audio</span>";
+
+        function speakNext() {
+            if (!isSpeaking || idx >= chunks.length) {
+                stopActiveTts();
+                return;
+            }
+            const utter = new SpeechSynthesisUtterance(chunks[idx++]);
+            utter.lang = targetBcp47;
+            if (chosenVoice) utter.voice = chosenVoice;
+            utter.onend = () => { if (isSpeaking) speakNext(); };
+            utter.onerror = () => stopActiveTts();
+            currentUtterance = utter;
+            window.speechSynthesis.speak(utter);
+        }
+        speakNext();
     }
-
-    speakNext();
 }
 
 function handleInputKey(e) {

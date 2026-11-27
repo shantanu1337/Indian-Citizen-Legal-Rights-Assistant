@@ -6,7 +6,7 @@ from pathlib import Path
 
 from app.config.settings import settings
 from app.database.connection import create_tables
-from app.api.routes import health, acts, search, query, evaluation
+from app.api.routes import health, acts, search, query, evaluation, tts
 
 # Initialize tables
 create_tables()
@@ -34,6 +34,7 @@ app.include_router(acts.router, prefix="/api/v1")
 app.include_router(search.router, prefix="/api/v1")
 app.include_router(query.router, prefix="/api/v1")
 app.include_router(evaluation.router, prefix="/api/v1")
+app.include_router(tts.router, prefix="/api/v1")
 
 # Mount Static frontend UI and PWA endpoints
 static_dir = Path(__file__).resolve().parent / "static"
