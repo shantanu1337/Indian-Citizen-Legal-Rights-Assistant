@@ -262,9 +262,104 @@ function closeIosInstallModal(event) {
    =================================================== */
 function initSpeechSynthesis() {
     if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
         window.speechSynthesis.onvoiceschanged = () => {
             window.speechSynthesis.getVoices();
         };
+    }
+}
+
+const LANG_TO_BCP47 = {
+    en: "en-IN",
+    hinglish: "en-IN",
+    hi: "hi-IN",
+    mr: "mr-IN",
+    bn: "bn-IN",
+    ta: "ta-IN",
+    te: "te-IN",
+    kn: "kn-IN",
+    ml: "ml-IN",
+    gu: "gu-IN",
+    pa: "pa-IN",
+    or: "or-IN",
+    as: "as-IN",
+    ur: "ur-IN",
+    ne: "ne-NP",
+    sa: "hi-IN",
+    kok: "hi-IN",
+    mai: "hi-IN",
+    doi: "hi-IN",
+    brx: "hi-IN",
+    ks: "ur-IN",
+    sd: "ur-IN",
+    mni: "bn-IN",
+    sat: "hi-IN"
+};
+
+function detectSpeechLang(text) {
+    // Detect actual script in text so even auto-detected responses use the right voice
+    if (/[\u0900-\u097F]/.test(text)) return "hi-IN"; // Devanagari (Hindi/Marathi/Sanskrit/etc.)
+    if (/[\u0980-\u09FF]/.test(text)) return "bn-IN"; // Bengali/Assamese
+    if (/[\u0A00-\u0A7F]/.test(text)) return "pa-IN"; // Gurmukhi (Punjabi)
+    if (/[\u0A80-\u0AFF]/.test(text)) return "gu-IN"; // Gujarati
+    if (/[\u0B00-\u0B7F]/.test(text)) return "or-IN"; // Odia
+    if (/[\u0B80-\u0BFF]/.test(text)) return "ta-IN"; // Tamil
+    if (/[\u0C00-\u0C7F]/.test(text)) return "te-IN"; // Telugu
+    if (/[\u0C80-\u0CFF]/.test(text)) return "kn-IN"; // Kannada
+    if (/[\u0D00-\u0D7F]/.test(text)) return "ml-IN"; // Malayalam
+    if (/[\u0600-\u06FF]/.test(text)) return "ur-IN"; // Urdu/Kashmiri/Sindhi
+
+    const selected = getSelectedLanguage();
+    return LANG_TO_BCP47[selected] || "en-IN";
+}
+
+function cleanTextForSpeech(rawText) {
+    return rawText
+        // Remove markdown links [text](url) -> text
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        // Remove bare URLs so TTS doesn't read https://...
+        .replace(/https?:\/\/\S+/gi, "")
+        // Turn markdown headings (### Title) into natural pauses
+        .replace(/^#{1,6}\s*/gm, "")
+        // Remove markdown bold/italic/code/blockquote/list symbols
+        .replace(/[*_`~>|]/g, "")
+        .replace(/^\s*[-•]\s+/gm, "")
+        // Replace slashes (e.g., "LAWFUL / PERMITTED") with a natural pause
+        .replace(/\s*\/\s*/g, ", ")
+        // Remove emojis, pictographs, variation selectors, and dingbats
+        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}]/gu, "")
+        // Collapse repeated punctuation and whitespace
+        .replace(/["""]/g, "")
+        .replace(/\n{2,}/g, ". ")
+        .replace(/\n/g, ". ")
+        .replace(/\s{2,}/g, " ")
+        .replace(/([.?!।])\s*[.?!।]+/g, "$1 ")
+        .trim();
+}
+
+function splitSpeechChunks(text, maxLen = 200) {
+    const sentences = text.split(/(?<=[.?!।])\s+/);
+    const chunks = [];
+    let current = "";
+    for (const s of sentences) {
+        if (!s.trim()) continue;
+        if ((current + " " + s).trim().length <= maxLen) {
+            current = (current ? current + " " : "") + s.trim();
+        } else {
+            if (current) chunks.push(current);
+            current = s.trim();
+        }
+    }
+    if (current) chunks.push(current);
+    return chunks.length ? chunks : [text];
+}
+
+let activeTtsBtn = null;
+
+function resetTtsButton(btn) {
+    if (btn) {
+        btn.innerHTML = "<span>🔊 Listen Aloud</span>";
+        btn.classList.remove("speaking");
     }
 }
 
@@ -274,54 +369,78 @@ function toggleTextToSpeech(text, btnElement) {
         return;
     }
 
+    const wasSameBtn = activeTtsBtn === btnElement;
     if (isSpeaking) {
         window.speechSynthesis.cancel();
         isSpeaking = false;
-        if (btnElement) {
-            btnElement.innerHTML = "<span>🔊 Listen Aloud</span>";
-            btnElement.classList.remove("speaking");
-        }
-        return;
+        resetTtsButton(activeTtsBtn);
+        activeTtsBtn = null;
+        if (wasSameBtn) return;
     }
 
-    const cleanText = text
-        .replace(/###.*?\n/g, ". ")
-        .replace(/\*\*/g, "")
-        .replace(/>/g, "")
-        .replace(/\[(.*?)\]\(.*?\)/g, "$1")
-        .replace(/[-•]/g, "")
-        .replace(/[\u{1F600}-\u{1F64F}|\u{1F300}-\u{1F5FF}|\u{1F680}-\u{1F6FF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}]/gu, "");
+    // Prefer rendered text (without UI copy buttons) if available, otherwise clean the raw markdown
+    const bubbleContent = btnElement ? btnElement.closest(".bubble-content") : null;
+    const payloadEl = bubbleContent ? bubbleContent.querySelector(".legal-answer-payload") : null;
+    let sourceText = text;
+    if (payloadEl) {
+        const clone = payloadEl.cloneNode(true);
+        clone.querySelectorAll("button, .btn-copy-script").forEach(el => el.remove());
+        sourceText = clone.innerText;
+    }
+    const cleanText = cleanTextForSpeech(sourceText);
 
-    currentUtterance = new SpeechSynthesisUtterance(cleanText);
-    currentUtterance.rate = 1.0;
-    currentUtterance.pitch = 1.0;
-    
+    if (!cleanText) return;
+
+    const targetBcp47 = detectSpeechLang(cleanText);
+    const langPrefix = targetBcp47.split("-")[0];
     const voices = window.speechSynthesis.getVoices();
-    const indianVoice = voices.find(v => v.lang.includes("en-IN") || v.name.includes("India"));
-    if (indianVoice) currentUtterance.voice = indianVoice;
 
-    currentUtterance.onend = () => {
-        isSpeaking = false;
-        if (btnElement) {
-            btnElement.innerHTML = "<span>🔊 Listen Aloud</span>";
-            btnElement.classList.remove("speaking");
-        }
-    };
+    // Find best matching voice: exact locale (hi-IN) -> language prefix (hi) -> Indian English fallback ONLY for English/Hinglish
+    let chosenVoice =
+        voices.find(v => v.lang.toLowerCase() === targetBcp47.toLowerCase()) ||
+        voices.find(v => v.lang.toLowerCase().startsWith(langPrefix + "-")) ||
+        voices.find(v => v.lang.toLowerCase() === langPrefix);
 
-    currentUtterance.onerror = () => {
-        isSpeaking = false;
-        if (btnElement) {
-            btnElement.innerHTML = "<span>🔊 Listen Aloud</span>";
-            btnElement.classList.remove("speaking");
-        }
-    };
+    if (!chosenVoice && (langPrefix === "en")) {
+        chosenVoice = voices.find(v => v.lang.includes("en-IN") || v.name.includes("India"));
+    }
 
-    window.speechSynthesis.speak(currentUtterance);
+    const chunks = splitSpeechChunks(cleanText);
+    let idx = 0;
     isSpeaking = true;
+    activeTtsBtn = btnElement;
+
     if (btnElement) {
         btnElement.innerHTML = "<span>⏹️ Stop Audio</span>";
         btnElement.classList.add("speaking");
     }
+
+    function speakNext() {
+        if (!isSpeaking || idx >= chunks.length) {
+            isSpeaking = false;
+            resetTtsButton(activeTtsBtn);
+            activeTtsBtn = null;
+            return;
+        }
+        const utter = new SpeechSynthesisUtterance(chunks[idx++]);
+        utter.lang = targetBcp47;
+        utter.rate = 0.98;
+        utter.pitch = 1.0;
+        if (chosenVoice) utter.voice = chosenVoice;
+
+        utter.onend = () => {
+            if (isSpeaking) speakNext();
+        };
+        utter.onerror = () => {
+            isSpeaking = false;
+            resetTtsButton(activeTtsBtn);
+            activeTtsBtn = null;
+        };
+        currentUtterance = utter;
+        window.speechSynthesis.speak(utter);
+    }
+
+    speakNext();
 }
 
 function handleInputKey(e) {
