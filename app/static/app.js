@@ -687,6 +687,57 @@ async function readApiResponse(response) {
     return data;
 }
 
+function renderVerificationSources(citations) {
+    if (!Array.isArray(citations) || citations.length === 0) return "";
+
+    // Deduplicate by act + section and show top 3 authoritative sources
+    const seen = new Set();
+    const unique = [];
+    for (const c of citations) {
+        const key = `${c.act || ""}|${c.section || ""}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        unique.push(c);
+        if (unique.length >= 3) break;
+    }
+
+    const itemsHtml = unique.map(c => {
+        const act = escapeHtml(c.act || "Indian Statute");
+        const sec = escapeHtml(c.section ? `Section ${c.section}` : "");
+        const chapter = c.chapter ? ` (${escapeHtml(c.chapter)})` : "";
+        const title = escapeHtml(c.title || "");
+        const url = escapeHtml(c.source_url || "https://www.indiacode.nic.in");
+        let hostLabel = "indiacode.nic.in";
+        try {
+            hostLabel = new URL(c.source_url || "https://www.indiacode.nic.in").hostname.replace(/^www\./, "");
+        } catch (e) {}
+
+        return `
+            <div class="verify-source-item">
+                <div class="verify-source-meta">
+                    <div class="verify-source-statute">📜 <strong>${act}</strong>${sec ? ` — ${sec}` : ""}${chapter}</div>
+                    ${title ? `<div class="verify-source-title">${title}</div>` : ""}
+                </div>
+                <a href="${url}" target="_blank" rel="noopener noreferrer" class="verify-source-link">
+                    <span>🔗 Verify on ${escapeHtml(hostLabel)} ↗</span>
+                </a>
+            </div>
+        `;
+    }).join("");
+
+    return `
+        <div class="verify-sources-card">
+            <div class="verify-sources-header">
+                <span>🏛️ Official Law Verification (Basis of This Answer)</span>
+            </div>
+            <p class="verify-sources-sub">Tap any official Government of India statute link below so you or a police officer can verify the exact law directly:</p>
+            <div class="verify-sources-list">
+                ${itemsHtml}
+            </div>
+        </div>
+    `;
+}
+
 async function submitBuddyQuery(e) {
     if (e && e.preventDefault) e.preventDefault();
     const input = document.getElementById("buddy-input");
@@ -744,6 +795,7 @@ async function submitBuddyQuery(e) {
         botMsg.className = "chat-bubble bot-bubble";
         
         const formattedAnswer = formatLegalBuddyOutput(data.answer);
+        const verificationHtml = renderVerificationSources(data.citations);
         
         botMsg.innerHTML = `
             <div class="bot-avatar">🛂</div>
@@ -754,6 +806,7 @@ async function submitBuddyQuery(e) {
                 <div class="legal-answer-payload">
                     ${formattedAnswer}
                 </div>
+                ${verificationHtml}
                 <div class="response-actions-bar">
                     <button type="button" class="btn-tool" onclick="copyToClipboard('${escapeQuotes(data.answer)}', this)">
                         <span>📋 Copy Full Legal Advice</span>

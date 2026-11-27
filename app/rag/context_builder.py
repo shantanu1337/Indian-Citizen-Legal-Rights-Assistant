@@ -1,5 +1,35 @@
 import re
+from urllib.parse import quote_plus
 from typing import List, Dict, Any, Tuple
+
+OFFICIAL_ACT_URLS = [
+    ("motor vehicles", "https://www.indiacode.nic.in/handle/123456789/1798"),
+    ("information technology", "https://www.indiacode.nic.in/handle/123456789/1999"),
+    ("consumer protection", "https://www.indiacode.nic.in/handle/123456789/15256"),
+    ("indian contract", "https://www.indiacode.nic.in/handle/123456789/2187"),
+    ("right to information", "https://www.indiacode.nic.in/handle/123456789/2065"),
+    ("bharatiya nagarik suraksha", "https://www.indiacode.nic.in/handle/123456789/20062"),
+    ("bnss", "https://www.indiacode.nic.in/handle/123456789/20062"),
+    ("code of criminal procedure", "https://www.indiacode.nic.in/handle/123456789/16225"),
+    ("bharatiya nyaya sanhita", "https://www.indiacode.nic.in/handle/123456789/20063"),
+    ("indian penal code", "https://www.indiacode.nic.in/handle/123456789/2263"),
+    ("constitution", "https://legislative.gov.in/constitution-of-india/"),
+]
+
+
+def _resolve_official_url(act_title: str, section_num: str, raw_url: str) -> str:
+    """Return a specific official IndiaCode / Govt law URL instead of a bare homepage."""
+    cleaned = (raw_url or "").strip().rstrip("/")
+    if cleaned and cleaned not in ("https://www.indiacode.nic.in", "http://www.indiacode.nic.in"):
+        return raw_url
+
+    act_lower = (act_title or "").lower()
+    for keyword, url in OFFICIAL_ACT_URLS:
+        if keyword in act_lower:
+            return url
+
+    query_str = f"{act_title} Section {section_num}".strip()
+    return f"https://www.indiacode.nic.in/simple-search?query={quote_plus(query_str)}"
 
 class LegalContextBuilder:
     """
@@ -47,7 +77,8 @@ class LegalContextBuilder:
             raw_text = doc.get("section_text", "")
             chapter = doc.get("chapter", "")
             chapter_title = doc.get("chapter_title", "")
-            source_url = doc.get("source_url", "https://www.indiacode.nic.in")
+            raw_source_url = doc.get("source_url", "https://www.indiacode.nic.in")
+            source_url = _resolve_official_url(act_title, str(sec_num), raw_source_url)
             
             compressed_text = self.compress_section_text(raw_text)
             
