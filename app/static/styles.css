@@ -612,6 +612,52 @@ body {
     gap: 8px;
 }
 
+.script-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.verdict-header,
+.section-card-title,
+.caution-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-section-play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--primary-border);
+    background: #ffffff;
+    color: var(--primary);
+    font-size: 0.72rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.btn-section-play:hover {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+    transform: scale(1.06);
+}
+
+.btn-section-play.speaking {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+}
+
 .script-badge {
     font-weight: 800;
     color: #c2410c;

@@ -355,12 +355,13 @@ function splitSpeechChunks(text, maxLen = 200) {
 }
 
 let activeTtsBtn = null;
+let activeTtsDefaultHtml = "<span>🔊 Listen Aloud</span>";
 let activeAudio = null;
 let activeAudioUrl = null;
 
-function resetTtsButton(btn) {
+function resetTtsButton(btn, defaultHtml) {
     if (btn) {
-        btn.innerHTML = "<span>🔊 Listen Aloud</span>";
+        btn.innerHTML = defaultHtml || "<span>🔊 Listen Aloud</span>";
         btn.classList.remove("speaking");
     }
 }
@@ -379,33 +380,25 @@ function stopActiveTts() {
         window.speechSynthesis.cancel();
     }
     isSpeaking = false;
-    resetTtsButton(activeTtsBtn);
+    resetTtsButton(activeTtsBtn, activeTtsDefaultHtml);
     activeTtsBtn = null;
 }
 
-async function toggleTextToSpeech(text, btnElement) {
+async function playSpeechText(sourceText, btnElement, defaultHtml, loadingHtml, playingHtml) {
     const wasSameBtn = activeTtsBtn === btnElement;
     if (isSpeaking) {
         stopActiveTts();
         if (wasSameBtn) return;
     }
 
-    // Prefer rendered text (without UI copy buttons) if available, otherwise clean the raw markdown
-    const bubbleContent = btnElement ? btnElement.closest(".bubble-content") : null;
-    const payloadEl = bubbleContent ? bubbleContent.querySelector(".legal-answer-payload") : null;
-    let sourceText = text;
-    if (payloadEl) {
-        const clone = payloadEl.cloneNode(true);
-        clone.querySelectorAll("button, .btn-copy-script").forEach(el => el.remove());
-        sourceText = clone.innerText;
-    }
     const cleanText = cleanTextForSpeech(sourceText);
     if (!cleanText) return;
 
     isSpeaking = true;
     activeTtsBtn = btnElement;
+    activeTtsDefaultHtml = defaultHtml;
     if (btnElement) {
-        btnElement.innerHTML = "<span>⏳ Loading Audio...</span>";
+        btnElement.innerHTML = loadingHtml;
         btnElement.classList.add("speaking");
     }
 
@@ -418,11 +411,11 @@ async function toggleTextToSpeech(text, btnElement) {
         if (!res.ok) throw new Error(`TTS HTTP ${res.status}`);
 
         const blob = await res.blob();
-        if (!isSpeaking) return; // User clicked stop while loading
+        if (!isSpeaking) return;
 
         activeAudioUrl = URL.createObjectURL(blob);
         activeAudio = new Audio(activeAudioUrl);
-        if (btnElement) btnElement.innerHTML = "<span>⏹️ Stop Audio</span>";
+        if (btnElement) btnElement.innerHTML = playingHtml;
 
         activeAudio.onended = () => stopActiveTts();
         activeAudio.onerror = () => stopActiveTts();
@@ -442,7 +435,7 @@ async function toggleTextToSpeech(text, btnElement) {
 
         const chunks = splitSpeechChunks(cleanText);
         let idx = 0;
-        if (btnElement) btnElement.innerHTML = "<span>⏹️ Stop Audio</span>";
+        if (btnElement) btnElement.innerHTML = playingHtml;
 
         function speakNext() {
             if (!isSpeaking || idx >= chunks.length) {
@@ -459,6 +452,41 @@ async function toggleTextToSpeech(text, btnElement) {
         }
         speakNext();
     }
+}
+
+function toggleTextToSpeech(text, btnElement) {
+    const bubbleContent = btnElement ? btnElement.closest(".bubble-content") : null;
+    const payloadEl = bubbleContent ? bubbleContent.querySelector(".legal-answer-payload") : null;
+    let sourceText = text;
+    if (payloadEl) {
+        const clone = payloadEl.cloneNode(true);
+        clone.querySelectorAll("button, .btn-copy-script, .btn-section-play").forEach(el => el.remove());
+        sourceText = clone.innerText;
+    }
+    playSpeechText(
+        sourceText,
+        btnElement,
+        "<span>🔊 Listen Aloud</span>",
+        "<span>⏳ Loading Audio...</span>",
+        "<span>⏹️ Stop Audio</span>"
+    );
+}
+
+function playSectionAudio(btnElement) {
+    const section = btnElement.closest(".verdict-banner, .response-section-card, .script-box-container, .caution-box");
+    if (!section) return;
+
+    let sourceText = "";
+    if (section.classList.contains("script-box-container")) {
+        const quote = section.querySelector(".script-quote");
+        sourceText = quote ? quote.innerText : section.innerText;
+    } else {
+        const clone = section.cloneNode(true);
+        clone.querySelectorAll("button, .btn-copy-script, .btn-section-play").forEach(el => el.remove());
+        sourceText = clone.innerText;
+    }
+
+    playSpeechText(sourceText, btnElement, "▶", "⏳", "⏹");
 }
 
 function handleInputKey(e) {
@@ -521,7 +549,10 @@ function formatLegalBuddyOutput(rawText) {
 
             formattedHtml += `
                 <div class="verdict-banner ${verdictType}">
-                    <div class="verdict-header">${verdictTitle}</div>
+                    <div class="verdict-header">
+                        <span>${verdictTitle}</span>
+                        <button type="button" class="btn-section-play" onclick="playSectionAudio(this)" title="Listen to this section" aria-label="Listen to this section">▶</button>
+                    </div>
                     <div class="verdict-body">${formatInlineMarkdown(body)}</div>
                 </div>
             `;
@@ -537,7 +568,10 @@ function formatLegalBuddyOutput(rawText) {
 
             formattedHtml += `
                 <div class="response-section-card">
-                    <div class="section-card-title">📜 Governing Indian Laws & Sections</div>
+                    <div class="section-card-title">
+                        <span>📜 Governing Indian Laws & Sections</span>
+                        <button type="button" class="btn-section-play" onclick="playSectionAudio(this)" title="Listen to Governing Laws" aria-label="Listen to Governing Laws">▶</button>
+                    </div>
                     <div class="statutes-grid">${statutesHtml}</div>
                 </div>
             `;
@@ -550,9 +584,12 @@ function formatLegalBuddyOutput(rawText) {
                 <div class="script-box-container">
                     <div class="script-header">
                         <div class="script-badge">🗣️ Words to Say On the Spot (Dialogue Script)</div>
-                        <button type="button" class="btn-copy-script" onclick="copyToClipboard('${escapeQuotes(cleanScript)}', this)">
-                            <span>📋 Copy Script</span>
-                        </button>
+                        <div class="script-actions">
+                            <button type="button" class="btn-section-play" onclick="playSectionAudio(this)" title="Listen to Dialogue Script" aria-label="Listen to Dialogue Script">▶</button>
+                            <button type="button" class="btn-copy-script" onclick="copyToClipboard('${escapeQuotes(cleanScript)}', this)">
+                                <span>📋 Copy Script</span>
+                            </button>
+                        </div>
                     </div>
                     <div class="script-quote">"${formatInlineMarkdown(cleanScript)}"</div>
                 </div>
@@ -590,7 +627,10 @@ function formatLegalBuddyOutput(rawText) {
 
             formattedHtml += `
                 <div class="response-section-card">
-                    <div class="section-card-title">🛡️ Step-by-Step Action Plan</div>
+                    <div class="section-card-title">
+                        <span>🛡️ Step-by-Step Action Plan</span>
+                        <button type="button" class="btn-section-play" onclick="playSectionAudio(this)" title="Listen to Action Plan" aria-label="Listen to Action Plan">▶</button>
+                    </div>
                     <div class="action-steps-container">${stepsHtml}</div>
                 </div>
             `;
@@ -600,7 +640,10 @@ function formatLegalBuddyOutput(rawText) {
             const body = trimmed.replace(/###.*?\n/, "").trim();
             formattedHtml += `
                 <div class="caution-box">
-                    <div class="caution-title">⚠️ What NOT to Do</div>
+                    <div class="caution-title">
+                        <span>⚠️ What NOT to Do</span>
+                        <button type="button" class="btn-section-play" onclick="playSectionAudio(this)" title="Listen to What NOT to Do" aria-label="Listen to What NOT to Do">▶</button>
+                    </div>
                     <div class="caution-body">${formatInlineMarkdown(body)}</div>
                 </div>
             `;
