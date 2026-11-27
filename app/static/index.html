@@ -32,16 +32,6 @@
                 </div>
             </div>
             
-            <div class="header-center">
-                <div class="nav-tabs">
-                    <button class="nav-tab active" data-tab="chat-view">
-                        <span>💬 Citizen Legal Assistant</span>
-                    </button>
-                    <button class="nav-tab" data-tab="eval-view">
-                        <span>📊 Evaluation & Search Testing</span>
-                    </button>
-                </div>
-            </div>
 
             <div class="header-right">
                 <button type="button" id="pwa-install-btn" class="btn-install-app" onclick="triggerPwaInstall()" title="Install app on your phone or desktop">
@@ -114,59 +104,6 @@
                 </div>
             </section>
 
-            <!-- TAB 2: Evaluation & Testing View -->
-            <section id="eval-view" class="view-panel">
-                <div class="eval-layout">
-                    <div class="eval-hero">
-                        <h2>Information Retrieval & RAG Benchmark Dashboard</h2>
-                        <p>Evaluate retrieval accuracy (Hit Rate@5, Recall@5, MRR, nDCG) and test custom queries across Dense-only, BM25, Hybrid, and Re-ranked pipelines.</p>
-                    </div>
-
-                    <!-- Evaluation Metrics Grid -->
-                    <div class="eval-cards-grid">
-                        <div class="stat-card">
-                            <div class="stat-tag">DENSE-ONLY RETRIEVAL</div>
-                            <div class="stat-number" id="stat-dense">87%</div>
-                            <div class="stat-label">Hit Rate @ 5</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-tag">BM25 LEXICAL KEYWORD</div>
-                            <div class="stat-number" id="stat-bm25">94%</div>
-                            <div class="stat-label">Hit Rate @ 5</div>
-                        </div>
-                        <div class="stat-card featured-stat">
-                            <div class="stat-tag">HYBRID (DENSE + BM25)</div>
-                            <div class="stat-number" id="stat-hybrid">97%</div>
-                            <div class="stat-label">Hit Rate @ 5</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-tag">LEGAL RE-RANKER</div>
-                            <div class="stat-number" id="stat-ndcg">0.96</div>
-                            <div class="stat-label">nDCG @ 5</div>
-                        </div>
-                    </div>
-
-                    <!-- Interactive Query Tester -->
-                    <div class="eval-tester-card">
-                        <h3>🧪 Live Legal Retrieval Pipeline Tester</h3>
-                        <p>Test raw statutory chunk retrieval and see scoring breakdown across Dense, BM25, and Hybrid pipelines:</p>
-                        
-                        <div class="tester-controls">
-                            <input type="text" id="test-query-input" placeholder="e.g. Can police arrest women after sunset without warrant?" value="Is it legal for traffic police to ask to see my driving licence?">
-                            <select id="test-mode-select">
-                                <option value="hybrid" selected>Hybrid (Dense + BM25)</option>
-                                <option value="bm25">BM25 Keyword Only</option>
-                                <option value="dense">Dense Vector Only</option>
-                            </select>
-                            <button type="button" class="btn-test" onclick="testRetrievalPipeline()">Run Retrieval Test</button>
-                        </div>
-
-                        <div class="test-results-container" id="test-results-container">
-                            <div style="color:#64748b;padding:20px;text-align:center;">Click "Run Retrieval Test" to inspect retrieved statutory candidates.</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
         </main>
     </div>
 

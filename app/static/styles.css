@@ -1106,13 +1106,15 @@ body {
 @media (max-width: 768px) {
     .app-header {
         padding: 10px 14px;
-        flex-direction: column;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
         gap: 8px;
-        align-items: stretch;
     }
     
     .header-left {
         gap: 10px;
+        min-width: 0;
     }
 
     .brand-badge {
@@ -1120,29 +1122,26 @@ body {
         height: 36px;
         font-size: 20px;
         border-radius: 10px;
+        flex-shrink: 0;
     }
 
     .brand-title {
-        font-size: 1.02rem;
+        font-size: 0.98rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .brand-tagline {
-        font-size: 0.7rem;
+        font-size: 0.68rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
-    .header-center {
-        width: 100%;
-    }
-
-    .nav-tabs {
-        width: 100%;
-        display: flex;
-    }
-
-    .nav-tab {
-        flex: 1;
-        text-align: center;
-        padding: 7px 8px;
+    .btn-install-app {
+        flex-shrink: 0;
+        padding: 6px 12px;
         font-size: 0.78rem;
     }
 
