@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initSpeechRecognition();
     initSpeechSynthesis();
     initPwaInstall();
+    initLanguageSelector();
 });
 
 let isSpeaking = false;
@@ -15,6 +16,34 @@ let speechRecognition = null;
 let isListening = false;
 let speechBaseText = "";
 let speechLanguageFallbackTried = false;
+let selectedLanguage = "en";
+
+/* ===================================================
+   LANGUAGE SELECTOR (MULTILINGUAL SUPPORT)
+   =================================================== */
+function initLanguageSelector() {
+    const langSelect = document.getElementById("lang-select");
+    if (!langSelect) return;
+
+    // Restore saved language preference
+    const savedLang = localStorage.getItem("iclr-lang");
+    if (savedLang) {
+        selectedLanguage = savedLang;
+        langSelect.value = savedLang;
+    }
+
+    langSelect.addEventListener("change", function() {
+        selectedLanguage = this.value;
+        localStorage.setItem("iclr-lang", selectedLanguage);
+        const langName = this.options[this.selectedIndex].text;
+        updateComposerStatus(`🌐 Language set to: ${langName}`);
+        setTimeout(() => updateComposerStatus("🛡️ Privacy Guard: Automatically protects your Aadhaar, PAN, phone & vehicle numbers."), 3000);
+    });
+}
+
+function getSelectedLanguage() {
+    return selectedLanguage || localStorage.getItem("iclr-lang") || "en";
+}
 
 function initNavigation() {
     const tabs = document.querySelectorAll(".nav-tab");
@@ -561,7 +590,7 @@ async function submitBuddyQuery(e) {
         const res = await fetch("/api/v1/query", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ question: query, query: query, mode: "hybrid", top_k: 5 })
+            body: JSON.stringify({ question: query, query: query, mode: "hybrid", top_k: 5, language: getSelectedLanguage() })
         });
 
         const data = await readApiResponse(res);

@@ -1,5 +1,5 @@
-// Indian Citizen Legal Rights Assistant — PWA Service Worker (v3 Network-First)
-const CACHE_NAME = 'iclr-lawyer-v3';
+// Indian Citizen Legal Rights Assistant — PWA Service Worker (v4 Network-First)
+const CACHE_NAME = 'iclr-lawyer-v4';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',

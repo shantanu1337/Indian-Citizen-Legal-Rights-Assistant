@@ -12,6 +12,12 @@ from app.api.dependencies import (
     get_pii_guard,
     get_injection_guard
 )
+from app.translation.translator import (
+    detect_language,
+    translate_to_english,
+    translate_from_english,
+    SUPPORTED_LANGUAGES,
+)
 
 router = APIRouter(prefix="/query", tags=["RAG Assistant"])
 query_rewriter = LegalQueryRewriter()
@@ -22,6 +28,7 @@ class QueryRequest(BaseModel):
     top_k: int = Field(5, ge=1, le=20)
     act_id: Optional[int] = None
     mode: Optional[str] = Field("hybrid", description="Search mode: hybrid, bm25, or dense")
+    language: Optional[str] = Field(None, description="Target response language ISO code (default: en)")
 
 class CitationItem(BaseModel):
     citation_tag: str
@@ -50,18 +57,35 @@ def ask_legal_question(req: QueryRequest, db: Session = Depends(get_db)):
     if not raw_text:
         raise HTTPException(status_code=400, detail="A question or query must be provided.")
     
+    # ── Multilingual: determine target language ──────────────────────────
+    target_lang = (req.language or "en").strip().lower()
+    if target_lang not in SUPPORTED_LANGUAGES:
+        target_lang = "en"
+
+    # Auto-detect language if user hasn't explicitly selected one
+    detected_lang = detect_language(raw_text) if target_lang == "en" else target_lang
+
+    # Translate non-English queries to English for the RAG pipeline
+    english_query = raw_text
+    if detected_lang != "en":
+        english_query = translate_to_english(raw_text, detected_lang)
+        # If client sent language="en" but user typed in Hindi, honour the detected language
+        if target_lang == "en" and detected_lang != "en":
+            target_lang = detected_lang
+        print(f"[i18n] Translated query ({detected_lang} → en): {english_query[:120]}...")
+    
     pii_guard = get_pii_guard()
     injection_guard = get_injection_guard()
     hybrid, reranker = get_retrieval_system(db)
     generator = get_answer_generator()
     
-    # 1. Prompt Injection Safety Check
-    is_safe, injection_reason = injection_guard.check_query(raw_text)
+    # 1. Prompt Injection Safety Check (on English version)
+    is_safe, injection_reason = injection_guard.check_query(english_query)
     if not is_safe:
         raise HTTPException(status_code=400, detail=injection_reason)
         
     # 2. PII Detection & Redaction
-    sanitized_query, pii_info = pii_guard.sanitize(raw_text)
+    sanitized_query, pii_info = pii_guard.sanitize(english_query)
     
     # 3. Query Understanding & Expansion (Phase 6 Advanced RAG)
     retrieval_query = query_rewriter.rewrite(sanitized_query)
@@ -72,8 +96,15 @@ def ask_legal_question(req: QueryRequest, db: Session = Depends(get_db)):
     # 5. Cross-Encoder Re-ranking (Top 5)
     rerank_res = reranker.rerank(sanitized_query, search_res["candidates"], top_k=req.top_k)
     
-    # 6. Grounded RAG Answer Generation
+    # 6. Grounded RAG Answer Generation (always in English)
     answer_res = generator.generate_answer(sanitized_query, rerank_res["reranked_candidates"])
+    
+    # ── Multilingual: translate answer to target language ────────────────
+    answer_text = answer_res["answer"]
+    if target_lang != "en":
+        translated_answer = translate_from_english(answer_text, target_lang)
+        answer_text = translated_answer
+        print(f"[i18n] Translated answer (en → {target_lang}): {answer_text[:120]}...")
     
     total_latency_ms = (time.perf_counter() - start_total) * 1000.0
     
@@ -89,7 +120,7 @@ def ask_legal_question(req: QueryRequest, db: Session = Depends(get_db)):
     return QueryResponse(
         question=raw_text,
         sanitized_question=sanitized_query,
-        answer=answer_res["answer"],
+        answer=answer_text,
         citations=[CitationItem(**c) for c in answer_res["citations"]],
         confidence_score=answer_res["confidence_score"],
         status=answer_res["status"],
