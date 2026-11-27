@@ -366,13 +366,13 @@ function formatLegalBuddyOutput(rawText) {
             let verdictType = "permitted";
             let verdictTitle = "✅ LAWFUL / PERMITTED UNDER INDIAN LAW";
             
-            if (primaryVerdict.includes("illegal") || primaryVerdict.includes("abuse of power") || primaryVerdict.includes("prohibited")) {
+            if (primaryVerdict.includes("illegal") || primaryVerdict.includes("abuse of power") || primaryVerdict.includes("prohibited") || body.startsWith("🛑")) {
                 verdictType = "illegal";
                 verdictTitle = "🛑 ILLEGAL / ABUSE OF POWER";
-            } else if (primaryVerdict.includes("scam") || primaryVerdict.includes("fraud") || primaryVerdict.includes("criminal offence")) {
+            } else if (primaryVerdict.includes("scam") || primaryVerdict.includes("fraud") || primaryVerdict.includes("criminal offence") || body.startsWith("🚨")) {
                 verdictType = "criminal";
                 verdictTitle = "🚨 CRIMINAL OFFENCE / SCAM ALERT";
-            } else if (primaryVerdict.includes("violation") || primaryVerdict.includes("penalty") || primaryVerdict.includes("offence")) {
+            } else if (primaryVerdict.includes("violation") || primaryVerdict.includes("penalty") || primaryVerdict.includes("offence") || body.startsWith("⚠️")) {
                 verdictType = "violation";
                 verdictTitle = "⚠️ CITIZEN STATUTORY VIOLATION";
             }
@@ -419,11 +419,11 @@ function formatLegalBuddyOutput(rawText) {
         // STEP BY STEP ACTION PLAN
         else if (trimmed.startsWith("### 🛡️") || trimmed.includes("Step-by-Step Action Plan")) {
             const body = trimmed.replace(/###.*?\n/, "").trim();
-            const steps = body.split(/(?=-\s+\*\*Step\s+\d+)/g).filter(s => s.trim());
+            const steps = body.split(/(?=-\s+\*\*)/g).filter(s => s.trim());
             
             let stepsHtml = steps.map((stepText, idx) => {
                 const cleanStep = stepText.replace(/^-\s+/, "").trim();
-                const titleMatch = cleanStep.match(/\*\*(Step\s+\d+.*?):\*\*(.*)/s);
+                const titleMatch = cleanStep.match(/\*\*(.*?):\*\*(.*)/s);
                 if (titleMatch) {
                     return `
                         <div class="step-card">

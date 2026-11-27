@@ -62,17 +62,18 @@ def ask_legal_question(req: QueryRequest, db: Session = Depends(get_db)):
     if target_lang not in SUPPORTED_LANGUAGES:
         target_lang = "en"
 
-    # Auto-detect language if user hasn't explicitly selected one
-    detected_lang = detect_language(raw_text) if target_lang == "en" else target_lang
+    # Detect the actual language of the user's input text
+    input_lang = detect_language(raw_text)
 
-    # Translate non-English queries to English for the RAG pipeline
+    # If dropdown is default English, honour the detected input language
+    if target_lang == "en" and input_lang != "en":
+        target_lang = input_lang
+
+    # Only translate the query to English if the input text is actually non-English
     english_query = raw_text
-    if detected_lang != "en":
-        english_query = translate_to_english(raw_text, detected_lang)
-        # If client sent language="en" but user typed in Hindi, honour the detected language
-        if target_lang == "en" and detected_lang != "en":
-            target_lang = detected_lang
-        print(f"[i18n] Translated query ({detected_lang} → en): {english_query[:120]}...")
+    if input_lang != "en":
+        english_query = translate_to_english(raw_text, input_lang)
+        print(f"[i18n] Translated query ({input_lang} -> en): {english_query[:120]}...")
     
     pii_guard = get_pii_guard()
     injection_guard = get_injection_guard()
